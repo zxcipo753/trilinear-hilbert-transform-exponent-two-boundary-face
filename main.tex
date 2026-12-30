@@ -7442,8 +7442,20 @@ at arbitrarily many depths, the continuum extraction, the existence of the limit
 priority. There is no claim of formal verification or independent refereeing.
 \end{remark}
 
+\section*{Formalization}
+The accompanying Lean 4 library proves Lemmas~\ref{lem:balance},
+\ref{lem:second} and~\ref{lem:translates} on positive pairs and extraction,
+and Lemmas~\ref{lem:annuli}, \ref{lem:block-length} and~\ref{lem:exceptional}
+on frequency counts. In particular, the packing argument takes the
+tripling bound in \eqref{eq:5.2} as a hypothesis. The first extraction
+in Proposition~\ref{prop:extract} remains outside the formalization.
+The library also proves parts of Lemmas~\ref{lem:absolute}, \ref{lem:cuts},
+\ref{lem:cube}, \ref{lem:pairs-count} and~\ref{lem:four-caps}.
+The local gain and the principal value, maximal, variation and
+convergence theorems remain unformalized.
+
 \section*{Author contributions and AI disclosure}
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \phantomsection
