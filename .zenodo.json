@@ -1,8 +1,8 @@
 {
-  "title": "Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two",
+  "title": "Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,13 +14,15 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We prove bounds for the trilinear Hilbert transform with fixed shifts t, 2t and 3t under the scaling relation 1/r = 1/p₁ + 1/p₂ + 1/p₃. One input exponent may equal two when the other two belong to (2, ∞] and at least one is finite. This includes 2/3 < r < 1. We also obtain the output exponent r = 2 when every input exponent belongs to (2, ∞], together with the corresponding estimates for finite sequences on the integers. A local estimate gains a summable factor over the square root of the density. The proof includes detection of a square-integrable residual, prediction from two quadratic charts and a uniform estimate obtained by absorption at finite depth. We show that a capped sum of individual resonance moduli can have sharp order δ^(2/3) when the signed sums have order δ, and that conversion to ordinary quadratic phases on the birth interval has no uniform coefficient bound at fixed chart complexity. The program verify.py checks finite projection, counting, parameter and resonance identities.",
+  "description": "We prove strong-type estimates for the trilinear Hilbert transform with fixed shifts t, 2t and 3t on the real line and for the corresponding sum on the integers. For some absolute η between 0 and 1/12, the estimates hold whenever each reciprocal input exponent is less than 1/2 + η and the sum 1/r of the three reciprocals exceeds 1/2 − η. The range now extends across both square-integrability thresholds. It includes an open set of Banach estimates with an input exponent below two, all permutations of (2, 2, p) for 2 ≤ p ≤ ∞, and output exponents above two. In particular, three square-integrable inputs give a strong estimate at r = 2/3. A local estimate gains a fixed power beyond the square root of each of up to three support densities. The proof combines projections of inputs that vary with depth and a two-step extraction using sets with small difference sets. Two examples explain why summing individual Fourier moduli loses the gain and why a pair of normalized indicators can have joint operator norm of order one at arbitrarily small densities.",
   "keywords": [
     "harmonic analysis",
     "trilinear Hilbert transform",
     "multilinear singular integrals",
     "arithmetic progressions",
-    "quadratic phases"
+    "quadratic phases",
+    "quasi-Banach spaces",
+    "additive combinatorics"
   ],
   "related_identifiers": [
     {

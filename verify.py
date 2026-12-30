@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Deterministic finite checks for the trilinear Hilbert transform estimates.
 
-The projection and counting tests use exact arithmetic. The final example
-also evaluates finite Fourier sums in double precision.
+The projection, counting, and exponent tests use exact arithmetic. One
+supplementary example also evaluates finite Fourier sums in double precision.
+No finite test proves a uniform analytic estimate or a limiting argument.
 """
 from cmath import exp as cexp
 from fractions import Fraction as F
 from collections import Counter, defaultdict
-from itertools import combinations, product
-from math import comb, fsum, isqrt, pi, sin, sqrt
+from itertools import combinations, permutations, product
+from math import comb, factorial, fsum, gcd, isqrt, pi, sin, sqrt
 from random import Random
 
 
@@ -424,8 +425,8 @@ def symmetric_and_skew():
                 check(lhs == -a*j*j-b*j+F0*z*z+(D*j-b)*z, "chart expansion")
 
 
-def baseline_parameters():
-    # Fix all exponents before the scale, data, and starting depth.
+def test_scale_parameters():
+    # A finite model for the order of scale and depth choices.
     Q, sigma = F(5, 2), F(1, 1000)
     t, kappa, rho = F(1, 10), F(1, 100), F(1, 25)
     costs = (1-6*t, 1-2*rho-kappa, t/2-2*kappa, rho-kappa)
@@ -779,7 +780,6 @@ def test_height_arithmetic():
             a = rng.randrange(1, 30)
             # quotient map (x,y) -> x - a*y
             c = 6**r
-            from math import gcd
             multiplier = d//gcd(d, c)
             cls = F(c*multiplier, d)
             check(cls.denominator == 1 and int(cls) % 6**gap == 0, "power divisibility")
@@ -812,7 +812,6 @@ def test_height_arithmetic():
 def test_output_windows():
     # Each triple is a perturbation of a large exact anchored relation.
     # The two nonfixed differences must be recovered even for determinant 3.
-    from itertools import permutations
     dets = set()
     for i, fixed, j, k in permutations(range(4)):
         c, d = j-i, k-i
@@ -1011,7 +1010,7 @@ def test_selector_factorization():
             tail = F(4-len(simultaneous), 4)
             value = sum(tail**n*(1-tail) for n in range(7))
             check(value+tail**7 == 1, "truncated selector identity")
-    # The global failure probability bound used in the manuscript.
+    # Sample a summable first-failure assignment cost.
     for r in (3, 4):
         check(r**r*2*F(1, 10**12) < 1, "summable assignment cost")
 
@@ -1030,7 +1029,7 @@ def test_endpoint_parameters():
     for n in range(2, 5):
         check(sum(comb(n, j)*(-1)**(n-j) for j in range(2, n+1))
               == (-1)**n*(n-1), "signed first fits")
-    check(F(4, 3)*16**2*F(1, 1024) < 1, "absorption for every Q above two")
+    check(F(4, 3)*16**2*F(1, 1024) < F(1, 2), "absorption for every Q above two")
 
 
 def rudin_shapiro(n):
@@ -1104,9 +1103,409 @@ def test_capped_resonances():
         check((k*density)**3 == density**2/256, "two-thirds scaling")
 
 
+def grid(size, depth):
+    width = size >> depth
+    return [range(lo, lo + width) for lo in range(0, size, width)]
+
+
+def one_column(depth, source, chart, weight):
+    """Project (source,0) on a private-weight column on each dyadic cell."""
+    scalar = [F(0)] * len(source)
+    private = scalar.copy()
+    for cell in grid(len(source), depth):
+        num = sum(source[i] * chart[i] for i in cell)
+        den = sum(chart[i] ** 2 + weight ** 2 for i in cell)
+        coefficient = num / den
+        for i in cell:
+            scalar[i] = chart[i] * coefficient
+            private[i] = weight * coefficient
+    return tuple(scalar), tuple(private)
+
+
+def average_at(depth, x):
+    out = []
+    for cell in grid(len(x), depth):
+        value = sum(x[i] for i in cell) / len(cell)
+        out.extend([value] * len(cell))
+    return tuple(out)
+
+
+def projection_checks():
+    """Test frozen-source telescoping, normal equations and overlapping jumps."""
+    levels = 4
+    n = 1 << levels
+    values = tuple(F((7 * i + 4) % 17 - 8, 9) for i in range(n))
+    inner = tuple(F((3 * i + 2) % 5 - 2, 2) for i in range(n))
+    psi = tuple(F((i * i + 3 * i) % 11 - 5, 5) for i in range(n))
+    weight = F(1, 3)
+    sources = [one_column(s, values, inner, F(1, 2))[0] for s in range(levels + 1)]
+    assert len(set(sources)) == levels + 1
+
+    # Use both the delayed difference and its individual increments.
+    def outer(h, f):
+        return one_column(h, f, psi, weight)
+
+    def vector(h, f):
+        physical, private = outer(h, f)
+        return physical + private
+
+    increments = [sub(vector(h + 1, values), vector(h, values))
+                  for h in range(levels)]
+    assert all(dot(x, y) == 0 for x, y in combinations(increments, 2))
+    for delay in range(1, levels + 1):
+        jumps = [sub(vector(s + delay, values), vector(s, values))
+                 for s in range(levels + 1 - delay)]
+        assert sum(dot(z, z) for z in jumps) <= delay * dot(values, values)
+
+    count = 0
+    wrong_freeze_detected = False
+    for s, source in enumerate(sources[:-1]):
+        residual = {}
+        means = {}
+        for h in range(s, levels + 1):
+            physical, private = outer(h, source)
+            residual[h] = tuple(a * (b - c) for a, b, c in zip(psi, source, physical))
+            means[h] = average_at(h, residual[h])
+            assert means[h] == tuple(weight * x for x in private)
+        for cell in grid(n, s):
+            zeta = tuple(F(2 * i - cell.start - cell.stop + 1, n)
+                         if i in cell else F(0) for i in range(n))
+            assert sum(zeta) == 0 and dot(means[s], zeta) == 0
+            for start in range(s, levels + 1):
+                lhs = dot(residual[start], zeta)
+                rhs = dot(sub(means[start], means[s]), zeta)
+                for h in range(start, levels):
+                    e0 = average_at(h, zeta)
+                    e1 = average_at(h + 1, zeta)
+                    rhs += dot(sub(residual[h], residual[h + 1]),
+                                   sub(zeta, e0))
+                    rhs += dot(sub(means[h + 1], means[h]), sub(e1, e0))
+                assert lhs == rhs
+                other = sources[start]
+                other_fit = outer(start, other)[0]
+                wrong = tuple(a * (b - c) for a, b, c in zip(psi, other, other_fit))
+                wrong_freeze_detected |= dot(wrong, zeta) != lhs
+                count += 1
+    assert wrong_freeze_detected
+    return count
+
+
+def expansion_checks():
+    """Check (3.8), including absent predecessors and the final residuals."""
+    inputs = (3, -5, 7, 4)
+    count = 0
+    for order in permutations(range(4)):
+        last = [0] * 4
+        history = [tuple(last)]
+        fit = {0: 0}
+        tags = {}
+        for t in range(1, 18):
+            j = order[(t - 1) % 4]
+            tags[t] = j
+            fit[t] = (11 * t + j) % 19 - 9
+            last[j] = t
+            history.append(tuple(last))
+        for final in (4, 5, 8, 11, 12, 17):
+            total = 0
+            for t in range(2, final + 1):
+                j = tags[t]
+                for u in range(1, t):
+                    i = tags[u]
+                    if i == j:
+                        continue
+                    val = ((fit[u] - fit[max(0, u - 4)]) *
+                           (fit[t] - fit[max(0, t - 4)]))
+                    free = set(range(4)) - {i, j}
+                    for k in free:
+                        val *= inputs[k] - fit[history[t - 1][k]]
+                    total += val
+                    if t >= 5:
+                        assert t - 4 >= 1
+                        assert all(history[t - 1][k] >= max(1, t - 4) for k in free)
+                        if u >= t - 4:
+                            assert u >= t - 3
+                            assert min(u - 4 if u > 4 else u, t - 4) >= max(1, t - 7)
+            fitted = [fit[v] for v in history[final]]
+            residual = sub(inputs, fitted)
+            total += multiply(residual)
+            for j in range(4):
+                total += fitted[j] * multiply(residual[i] for i in range(4) if i != j)
+            assert total == multiply(inputs)
+            count += 1
+    for n in range(2, 5):
+        assert sum(comb(n, j) * (-1) ** (n - j) for j in range(2, n + 1)) == (
+            (-1) ** n * (n - 1))
+    return count
+
+
+def multiply(values):
+    result = 1
+    for v in values:
+        result *= v
+    return result
+
+
+def coordinate_checks():
+    """All orderings, including the rare-pair and the nonsymmetric chart identities."""
+    d = (-1, 3, -3, 1)
+    assert all(sum(d[j] * j ** k for j in range(4)) == 0 for k in range(3))
+    count = 0
+    for i, j, o, l in permutations(range(4)):
+        def coords(slot, first, second):
+            return F(second - slot, second - first), F(slot - first, second - first)
+        a1, b1 = coords(i, o, l)
+        c1, d1 = coords(j, o, l)
+        a, b = coords(o, i, j)
+        assert 0 not in (a1, b1, c1, d1, a, b, a1 * d1 - b1 * c1)
+        assert (a * a1 + b * c1, a * b1 + b * d1) == (1, 0)
+        assert d[i] * a1 * b1 + d[j] * c1 * d1 == 0
+        h, delta = i - o, l - o
+        # Entrywise test of the matrix identity of Appendix P for a single matrix entry.
+        for u, z, x, w, p, q in product((0, 1), repeat=6):
+            v = u + delta * z
+            y = x + delta * w + q
+            lhs = (u + h * z) * (x + h * w + p)
+            rhs = (a1 * u * x + b1 * v * y + h * (h - delta) * z * w
+                   + (u + h * z) * p - b1 * v * q)
+            assert lhs == rhs
+        count += 1
+    return count
+
+
+def box_checks():
+    """Prime-grid versions of the trace identity and the row extraction."""
+    p = 7
+    g = range(p)
+
+    def four(support, u, v):
+        return sum((x + u) % p in support and (x + v) % p in support and
+                   (x + u + v) % p in support for x in support)
+
+    pairs = [({0, 1}, {3}), ({2, 4, 6}, {0, 4, 5}), ({1, 2, 3, 4}, {0, 2, 3, 6}),
+             ({0, 1, 4, 6}, {2, 3, 5, 6}), (set(g), {3, 5, 6})]
+    count = 0
+    for i, j, o, l in permutations(range(4)):
+        def coord(r, s, t):
+            return (t - r) * pow(t - s, -1, p) % p
+        a1, b1 = coord(i, o, l), coord(i, l, o)
+        c1, d1 = coord(j, o, l), coord(j, l, o)
+        a, b = coord(o, i, j), coord(o, j, i)
+        for e, f in pairs:
+            rows = [{v for v in g if (a1 * u + b1 * v) % p in e and
+                     (c1 * u + d1 * v) % p in f} for u in g]
+            assert sum(map(len, rows)) == len(e) * len(f)
+            trace = sum(len(r & t) ** 2 for r, t in product(rows, repeat=2))
+            direct = sum(four(e, a1 * s, b1 * t) * four(f, c1 * s, d1 * t)
+                         for s, t in product(g, repeat=2))
+            diff = Counter((x - y) % p for x, y in product(e, repeat=2))
+            energy = sum(n ** 2 for n in diff.values())
+            assert trace == direct <= len(f) * energy
+            assert energy == sum(four(e, s, t) for s, t in product(g, repeat=2))
+            for u, row in enumerate(rows):
+                q = {(c1 * u + d1 * v) % p for v in row}
+                assert q <= f and len(q) == len(row)
+                forced = {(a * x + b * z) % p for x in e for z in q}
+                assert forced <= {(u + a * z) % p for z in diff}
+            count += 1
+    return count
+
+
+def supports():
+    for mask in range(1, 256):
+        yield {x for x in range(8) if mask >> x & 1}
+
+
+def difference_set_checks():
+    """Finite path counting in the small-difference argument, then packing."""
+    count = 0
+    for e in supports():
+        n = len(e)
+        reps = Counter(x - y for x, y in product(e, repeat=2))
+        rho = F(sum(v * v for v in reps.values()), n ** 3)
+        gamma = rho / 2
+        popular = {s for s, num in reps.items() if num >= gamma * n}
+        adj = {x: {y for y in e if x - y in popular} for x in e}
+        assert sum(map(len, adj.values())) >= gamma * n * n
+        cutoff = gamma * gamma * n / 32
+        bad = {x: {y for y in e if len(adj[x] & adj[y]) < cutoff} for x in e}
+
+        def merit(subset):
+            return len(subset) ** 2 - 16 * sum(len(bad[x] & subset) for x in subset)
+
+        high = max(adj.values(), key=merit)
+        assert merit(high) >= gamma ** 2 * n ** 2 / 2
+        good = {x for x in high if 4 * len(bad[x] & high) <= len(high)}
+        assert 4 * len(good) >= 3 * len(high) > 0
+        diff = {x - y for x, y in product(good, repeat=2)}
+        twice = Counter(x + y for x, y in product(popular, repeat=2))
+        for z in diff:
+            paths = sum(mult * twice[z - s] for s, mult in twice.items())
+            assert paths >= F(len(high), 2) * cutoff ** 2
+        expanded = {x + y for x in good for y in diff}
+        assert len(expanded) * len(good) ** 3 <= len(diff) ** 4
+        for width in (1, 2, 4, 8):
+            inside = max(({z for z in diff if t <= z < t + width}
+                          for t in diff), key=len)
+            centers = []
+            for x in sorted(good):
+                if all(abs(x - y) >= 2 * width for y in centers):
+                    centers.append(x)
+            copies = {x + z for x in centers for z in inside}
+            assert copies <= expanded and len(copies) == len(centers) * len(inside)
+            for length in (1, 2, 4, 8):
+                if length <= width:
+                    for x in good:
+                        lo = x // length * length
+                        assert all(any(abs(y - t) <= 3 * width for t in centers)
+                                   for y in range(lo, lo + length))
+        count += 1
+    return count
+
+
+def deletion_checks():
+    """Prefix locality, nested branch products, and the moments in (6.2)."""
+    n = 16
+    cells = [cell for s in range(5) for cell in grid(n, s)]
+    events = {cell: int((cell.start * 3 + len(cell)) % 5 <= 2) for cell in cells}
+    removed = {}
+    sequence = [set() for _ in range(5)]
+    for cell in cells:
+        if events[cell]:
+            ancestors = [j for j in removed if j.start <= cell.start and cell.stop <= j.stop]
+            gone = set().union(*(removed[j] for j in ancestors))
+            fresh = set(cell) - gone
+            piece = set(sorted(fresh)[:1])
+            removed[cell] = piece
+            sequence[len(ancestors)].update(piece)
+    assert sum(map(len, sequence)) == len(set().union(*sequence))
+    for cell in cells:
+        path = [j for j in removed if j.start <= cell.start and cell.stop <= j.stop]
+        prefix = set().union(*sequence[:len(path)])
+        assert set(cell) & prefix == set(cell) & set().union(*(removed[j] for j in path))
+    bound = max(F(sum(events[j] * len(j) for j in cells
+                      if j.start >= w.start and j.stop <= w.stop), len(w)) for w in cells)
+    for w in cells:
+        total = [sum(events[j] for j in cells if x in j and
+                     j.start >= w.start and j.stop <= w.stop) for x in w]
+        for k in range(1, 7):
+            assert sum(u ** k for u in total) <= factorial(k) * bound ** k * len(w)
+
+    # At each new piece P, split the second input only within P's subtree.
+    # Different P may remove the very same point in the second input.
+    counts = 0
+    for cell in cells:
+        path = [j for j in cells if j.start <= cell.start and cell.stop <= j.stop]
+        p_pieces = [(j, removed[j]) for j in path if j in removed]
+        used = set().union(*(p for _, p in p_pieces))
+        kept = {x for x in cell if (x + len(path)) % 3}
+        second = {x for x in cell if (x * len(path) + 2) % 5}
+        true_pairs = Counter(product(kept, second))
+        branches = Counter(product(kept - used, second))
+        for j, piece in p_pieces:
+            source = kept & piece
+            rest = second.copy()
+            for qroot in path[path.index(j):]:
+                q = {x for x in rest if (x + len(qroot) + j.start) % 3 == 0}
+                branches.update(product(source, q))
+                rest.difference_update(q)
+            branches.update(product(source, rest))
+        assert true_pairs == branches
+        counts += 1
+    return counts
+
+
+def parameter_checks():
+    """Exact inequalities in (6.5), illustrative recursion and example tuples."""
+    cases = 0
+    for kappa in (F(1), F(1, 2), F(1, 10**6)):
+        m = kappa / 1000
+        theta = m / 2
+        q = 1 / (F(1, 2) - theta)
+        assert 2 < q < 3
+        for p in (2, 3):
+            loss = p * (m + theta)
+            exponent = kappa / 12 - 9 * m
+            assert kappa / (4 * q) - loss - 2 * m >= exponent > 0
+            assert kappa / 2 - loss - 3 * m >= exponent
+            # These sample exponents are for the recursion alone.
+            # They do not estimate the exponent of the analytic theorem.
+            for cost in (1, 20, 10**6):
+                cap = m / (2 * cost)
+
+                def gain(edges, old):
+                    if not edges:
+                        return min(kappa, old) / 10**4
+                    second = cap / 2
+                    after = gain(edges - 1, min(old, second))
+                    first = min(cap / 2, after / (4 * cost))
+                    assert cost * first < after / 2
+                    return min(exponent, after / 2, gain(edges - 1, min(old, first)))
+
+                assert gain(comb(p, 2), F(1)) > 0
+                cases += 1
+    for eta in (F(1, 100), F(1, 10**9)):
+        u = F(1, 2) + 2 * eta
+        for third in (F(0), F(1, 4), F(1, 2)):
+            alpha = (F(1, 2), F(1, 2), third)
+            assert max(alpha) < u and sum(alpha) <= 3 * u
+            assert 1 / sum(alpha) >= F(2, 3)
+        s = F(1, 2) + eta / 2 + F(1, 6)
+        assert 0 < 1 - s < u and 1 < 1 / s < 2
+    return cases
+
+
+def test_thresholds():
+    """Check the range and rank-summation arithmetic with sample gains."""
+    half = F(1, 2)
+    for eta in (F(1, 1000), F(1, 10**9)):
+        u = half + 2*eta
+
+        def admissible(alpha):
+            return min(alpha) >= 0 and max(alpha) < half+eta and sum(alpha) > half-eta
+
+        # The example with one input below two, the strong endpoints and an
+        # output strictly above two. An input reciprocal of zero means infinity.
+        examples = [
+            (half+eta/2, F(1, 12), F(1, 12)),
+            (half, half, F(0)), (half, half, half),
+            (half, half, F(1, 4)), (half, F(0), F(0)),
+            (F(1, 6),)*3, ((half-eta/2)/3,)*3,
+        ]
+        assert 1 < 1/sum(examples[0]) < 2
+        assert 1/sum(examples[1]) == 1
+        assert 1/sum(examples[2]) == F(2, 3)
+        assert 1/sum(examples[-1]) > 2
+        for vector in examples:
+            for alpha in set(permutations(vector)):
+                assert admissible(alpha)
+                s = sum(alpha)
+                active = [x for x in (max(1-s, 0), *alpha) if x > 0]
+                slack = min(u-max(active), (3*u-sum(active))/len(active))
+                assert slack > 0 and 1/s > half
+                powers = [x + slack/2 for x in active]
+                assert max(powers) < u and sum(powers) < 3*u
+                if s <= 1:
+                    assert sum(active) == 1 < sum(powers)
+                else:
+                    assert sum(x/s for x in active) == 1
+                    # In units of log 2, reserve half the available decay.
+                    decay = slack/10
+                    loss = s + decay*len(active)
+                    epsilon = decay/(4*loss)
+                    assert loss*epsilon < decay/2
+        target = (F(2, 3), F(1, 12), F(1, 12))
+        assert 1/sum(target) == F(6, 5) and not admissible(target)
+        assert not admissible((half+eta, F(0), F(0)))
+        assert not admissible((half-eta, F(0), F(0)))
+
+
 def main():
-    tests = (test_binary, tree_projection, test_graphs, phases_and_forms,
-             check_peeling, completed_volume, symmetric_and_skew, baseline_parameters,
+    if not __debug__:
+        raise SystemExit("Run without optimization so assertions are enabled.")
+    tests = (projection_checks, expansion_checks, coordinate_checks, box_checks,
+             difference_set_checks, deletion_checks, parameter_checks, test_thresholds,
+             test_binary, tree_projection, test_graphs, phases_and_forms,
+             check_peeling, completed_volume, symmetric_and_skew, test_scale_parameters,
              chart_identities, shifted_graphs, period_counts, conversion_checks, chain_checks,
              test_skew_returns, test_delay_and_masks, test_band_transfer,
              test_height_arithmetic, test_output_windows, test_fourth_slot_flags,
@@ -1114,11 +1513,11 @@ def main():
              test_selector_factorization, test_final_order,
              test_endpoint_parameters, test_capped_resonances)
     for test in tests:
-        test()
-        print("PASS", test.__name__)
-    print("Passed", len(tests), "finite tests.")
+        count = test()
+        suffix = "" if count is None else f" ({count} cases)"
+        print(f"PASS {test.__name__}{suffix}")
+    print(f"Passed {len(tests)} finite test groups.")
 
 
 if __name__ == "__main__":
     main()
-

@@ -1,54 +1,66 @@
-# Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two
+# Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform
 
-Qian Peng and Peiwei Wu  
-December 30, 2026 · Release 1.0.0  
-Corresponding author [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
+Qian Peng and Peiwei Wu · December 30, 2026 · v2.0.0  
+Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-For the symmetric principal value
+[Manuscript source](main.tex) · [Finite checks](verify.py) · [Citation metadata](CITATION.cff) · [Concept DOI 10.5281/zenodo.25781035](https://doi.org/10.5281/zenodo.25781035)
+
+This work was formerly titled *Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two* in [v1.0.0, DOI 10.5281/zenodo.25781036](https://doi.org/10.5281/zenodo.25781036). The present range contains both earlier faces, with one input exponent equal to two or with output exponent two, and crosses both thresholds.
+
+## The estimate
+
+For Schwartz functions on the line, take the symmetric principal value
 
 $$
 T(f_1,f_2,f_3)(x)=\operatorname{pv}\int_{\mathbb R}
- f_1(x+t)f_2(x+2t)f_3(x+3t)\,\frac{dt}{t},
-\qquad \frac{1}{r}=\sum_{j=1}^3\frac{1}{p_j},
+    f_1(x+t)f_2(x+2t)f_3(x+3t)\,\frac{dt}{t}.
 $$
 
-the manuscript proves the product norm estimate on Schwartz inputs in two cases.
+Theorem 1 gives $\|T(f_1,f_2,f_3)\|_r\le C_{\mathbf p}\prod_j\|f_j\|_{p_j}$ for some absolute $0<\eta<1/12$ whenever
 
-- One input exponent is two. Both remaining exponents are in $(2,\infty]$ and at least one is finite. The range includes $2/3<r<1$, $r=1$ and $1<r<2$.
-- The output exponent is two and all three input exponents are in $(2,\infty]$.
+$$
+\frac1{p_j}<\frac12+\eta\quad(1\le j\le3),\qquad
+s=\sum_{j=1}^3\frac1{p_j}=\frac1r>\frac12-\eta .
+$$
 
-Examples include $(2,3,3)\to6/7$, $(2,4,4)\to1$, $(2,8,8)\to4/3$ and $(6,6,6)\to2$. The corresponding discrete estimates hold for finitely supported sequences on the integers.
+We set $1/\infty=0$ and use the integral quasi-norm for $r<1$. The same bounds hold for finitely supported sequences on the integers, with a sum over nonzero integers $n$ and kernel $1/n$.
 
-Inputs below two, two simultaneous critical exponents and the full $K=2$ Banach simplex remain open here.
+| Inputs | Consequence |
+| --- | --- |
+| $1/p_1=1/2+\eta/2$ and $p_2=p_3=12$ | An open Banach neighborhood with $p_1<2$ and $1/r=2/3+\eta/2$ |
+| $(2,2,p)$ in any order, $2\le p\le\infty$ | $1/r=1+1/p$, including strong bounds at $(2,2,2)\to2/3$ and $(2,2,\infty)\to1$ |
+| $1/p_j=(1/2-\eta/2)/3$ for each $j$ | $r=2/(1-\eta)>2$ |
+
+No numerical value of $\eta$ is asserted. The full $K=2$ simplex and $(3/2,12,12)\to6/5$ remain open here.
+
+[OpenAI, entry 086](https://github.com/openai/math/blob/main/preprints/An-L3-bound-for-the-trilinear-Hilbert-transform-October-5-2026/paper.pdf) of October 5, 2026, proves $(3,3,3)\to1$. [Joris Roos](https://github.com/roos-j/lean-trilinearht) formalized this bound in Lean. [Bingyang Hu, Theorem 1.1](https://arxiv.org/abs/2610.39096v1) established the open region $2<p_j<\infty$, $2/3<r<2$, including the quasi-Banach interval $2/3<r<1$. The manuscript proves its estimates without assuming a prior bound for this transform or a signed first-fit estimate.
 
 ## Reading the proof
 
-The complete manuscript is in `main.tex`. It contains the analytic arguments and its bibliography. The proof uses a summable improvement over the square root of the density of a set on each tree.
+The local theorem in Section 1 gains a fixed power over the square root of each of up to three support densities. The absolute value is taken after integration on a cell. The proof treats two difficulties separately. A short fit can contain phases that are too complicated to expand directly. Two inputs supported on small sets can also have joint operator norm of order one after square normalization.
 
 | Location | Argument |
 | --- | --- |
-| Sections 1–2 | Local forms, charts and the common hypotheses for detection, predictors and projected forms |
-| Sections 3–5 | Fixed multipliers, successive fits, delayed projections and absorption of the finite-depth constant |
-| Sections 6–8 | Reduction to the line, rank summation, principal values and discrete transfer |
-| Section 9 | Row estimates for projections refitted on a tree and delayed replacement |
-| Sections 10–11 | Reduction of stronger power bounds to signed sums and a separate bound for ordinary phases |
-| Section D | Detection using an $L^2$ residual, one $L^q$ opponent and two $L^2$ opponents |
-| Section P | A single predictor list for two fixed charts across all relevant lengths |
-| Section A | Projected form estimate for unrestricted charts on the original block of depths |
-| Section S | Sharpness of the capped resonance bound and failure of uniform conversion on the birth interval |
+| Sections 2–3 | Use the first projection as an input to a new fit. Keep the source at its decision depth in (3.6) and absorb the constant at finite depth. |
+| Section 4 | Treat small positive pairs and deduce the signed first-fit estimates. |
+| Sections 5–7 | Extract a set with small difference set, use a second row test and pack the affected descendants. Induct on untreated pairs. |
+| Section 8 | Realize the kernel, sum the input ranks in the Banach and quasi-Banach ranges, take principal values and transfer to the integers. |
+| Section 9 | Separate the loss at one Fourier index from the failure of a uniform small-pair estimate. |
+| Appendices R and D | Prove the projection row bound and two detection estimates with different dependence on accuracy. |
+| Appendices P and A | Construct a common list for two fixed charts and prove the projected four-point estimate. |
 
-The obstructions concern methods of estimation. The capped sum of individual resonance moduli can be of order $\delta^{2/3}$ when the signed sums have order $\delta$. A fixed chart complexity also allows arbitrarily large costs for approximation on the birth interval by ordinary quadratic phases.
+## Reproducing the finite checks
 
-## Finite verification
+From this directory, use Python 3.8 or later. The program needs only the standard library.
 
-Run the following command from the directory containing this file with Python 3.9 or later. It uses only the standard library.
-
-```sh
+~~~sh
 OMP_NUM_THREADS=1 python3 -IB -W error verify.py
-```
+~~~
 
-The program prints a line for each successful test and finishes with `Passed 25 finite tests.` An assertion failure gives a nonzero exit status. The checks cover finite projection identities, graph and frequency counts, band selection, exponent arithmetic and the resonance example. Randomized examples use fixed seeds. The resonance test checks the two integer equations exactly and evaluates the complex Fourier sums in double precision for $K=2,4,8$. The tests do not certify the uniform analytic estimates or the limiting arguments.
+A successful run ends with `Passed 33 finite test groups.` Failure of an assertion gives a nonzero exit status.
 
-## Citation
+The first seven groups cover 41 projection identities with varying sources, 144 increment expansions, 24 slot orders, 120 prime-grid trace and row examples, 255 finite supports, 31 cells for deletion identities and 18 sample parameter choices. The next group checks the exponent examples, strict boundaries and rank-summation arithmetic. The other 25 groups test finite projections, graph and frequency counts, selection of heights and bands, and related identities. Random samples use fixed seeds.
 
-[Citation metadata](CITATION.cff) and [preprint metadata](.zenodo.json) accompany the [repository](https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face).
+The projection, counting and exponent checks use exact arithmetic. A supplementary resonance example checks its integer frequency equations exactly and evaluates finite Fourier sums in double precision for $K=2,4,8$. This numerical example is separate from the two analytic examples in Section 9. The program does not verify the uniform estimates, the limiting arguments or the value of the gain.
+
+The [repository](https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face) retains its original address. [Deposit metadata](.zenodo.json) describes the preprint.
