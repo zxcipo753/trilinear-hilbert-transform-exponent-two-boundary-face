@@ -120,29 +120,81 @@ coordinates from the other two, since the corresponding determinant
 is a nonzero slope difference. The singular subspace has dimension
 $k=2$ for $n=4$ functions. This is the equality case $k=n/2$,
 outside the strict dimension hypothesis $k<n/2$ of
-Muscalu--Tao--Thiele~\cite{MTT}.
+Muscalu--Tao--Thiele~\cite[Theorem~1.1]{MTT}. Their Theorem~13.1
+gives a related estimate $L^p\times L^q\times A\to L^r$ for
+$1<p,q\le\infty$, $1/r=1/p+1/q$ and $2/3<r<\infty$, including
+$p=q=2$. The Wiener algebra $A$ carries the norm $\|\widehat f\|_1$,
+which is stronger than the $L^\infty$ norm in \eqref{eq:M1}.
 
-For the progression $(0,1,2,3)$, OpenAI~\cite{OpenAI} proved the
-estimate $(3,3,3)\to 1$. Joris Roos formalized that estimate for
-Schwartz functions. For finite input exponents,
+For the progression $(0,1,2,3)$ and finite input and output exponents
+strictly above one on the scaling plane, Tao~\cite{Tao} bounded the
+operator norm of the truncation to $a<|t|<b$ by $o(\log(b/a))$
+as $b/a\to\infty$. In the other direction,
+Demeter~\cite[Theorem~2.5]{Demeter} proved failure of
+$(p,p,p)\to p/3$ for $1<p<1+\frac{\log_6 2}{1+\log_6 2}$.
+
+For the same progression, OpenAI proved $(3,3,3)\to 1$ in
+entry~086~\cite[Theorem~1.1]{OpenAI}. Joris Roos's project~\cite{Roos} formalized
+that estimate for Schwartz functions. For finite input exponents,
 Bingyang Hu~\cite[Theorem~1.1]{Hu} obtained the open range
 $2<p_j<\infty$, $2/3<r<2$ on the scaling plane, including the
 quasi-Banach interval $2/3<r<1$. His Corollary~1.4 separately treats
 one infinite input when the other two exponents are finite and
-above two and $1<r<2$. Theorem~\ref{thm:main} extends the finite-input range
-across both $p_j=2$ and $r=2$.
-Section~\ref{sec:A7.2} proves the same-block graph inclusion
-discussed in Hu's Remark~2.6 and treats the cross-block inclusion
-separately. No estimate from these works is assumed here.
+above two and $1<r<2$. Theorem~\ref{thm:main} extends the unweighted
+estimate across both $p_j=2$ and $r=2$. Hu also proves sparse and
+weighted bounds.
+
+\subsection*{Origins of the proof}
+
+Our proof draws extensively on the methods of OpenAI's entry~086
+\cite[\S\S~2--9]{OpenAI} and the formalization blueprint in Joris
+Roos's project~\cite[\S\S~3--5, 9--15]{Roos}.
+
+\begin{itemize}
+\item The local trees, private coordinates, quadratic charts, staggered
+updates and delayed fits in \S\S~\ref{sec:1}--\ref{sec:3},
+\S~\ref{sec:9} and Parts R and P follow the strategy of
+\cite[\S\S~2--5]{OpenAI} and \cite[\S\S~3--5, 9--11]{Roos}.
+In the delayed fit \eqref{eq:3.4} we keep the source at its original
+depth even as the projection changes.
+\item The two-round coloring and historical masks in
+\S\S~\ref{sec:A5}--\ref{sec:A6} come from
+\cite[\S\S~6.2--6.6]{OpenAI} and \cite[\S~12]{Roos}.
+We use their geometric delays, frozen binary prefix, clipped distance
+profiles and comparison of ball sizes in base $3/2$ to separate
+groups on whole decision cells.
+\item The two mode graphs, inherited representatives, common good
+heights, sparse triple counting and coupled bands with frozen
+complements in \S\S~\ref{sec:A7}--\ref{sec:A11} adapt
+\cite[\S\S~7--9]{OpenAI} and \cite[\S\S~13--15]{Roos}.
+OSVerify~\cite[Issue~01]{OSVerify} identified the need for the
+same-block inclusion at the last event of a chain in
+\cite[Lemma~8.6]{OpenAI}, as reported by Hu~\cite[Remark~2.6]{Hu}.
+We verify that inclusion in \S~\ref{sec:A7.2} and distinguish it
+from the link to the next event in \S~\ref{sec:A7.4}.
+\end{itemize}
+
+Our three-cap crossing argument gains a power beyond the square root
+of each of up to three support densities in \eqref{eq:L}. We introduced
+this gain for the fixed progression in v2.0.0~\cite{PengWu2}, using
+two detection accuracies, rare-pair extraction and successive deletions.
+For arbitrary real slopes we develop the real-variable detection
+step \eqref{eq:D4} before sampling a single residual, transport
+phases between slots on rational subspaces in \S~\ref{sec:A4.4},
+and prove convergence of the sharp symmetric truncations for general
+inputs in \S~\ref{sec:8.4}. We prove all the estimates used below.
+No result from an unrefereed preprint or a formalization is a
+premise of the proof.
 
 \begin{remark}[Version history]
-In v1.0.0~\cite{PengWu1}
-(\href{https://doi.org/10.5281/zenodo.25781036}{10.5281/zenodo.25781036}) we treated the boundary
-faces at exponent two. In v2.0.0~\cite{PengWu2}
-(\href{https://doi.org/10.5281/zenodo.25782493}{10.5281/zenodo.25782493}) we crossed both
-thresholds for the fixed progression. The present version, v3.0.0,
-crosses $p_j=2$ and $r=2$ for arbitrary distinct real slopes,
-including those with irrational ratios.
+Both v1.0.0~\cite{PengWu1} and v2.0.0~\cite{PengWu2} used the fixed
+shifts $1,2,3$. The former treated boundary faces at exponent two
+and the latter crossed both thresholds. We develop the boundary
+argument for arbitrary real shifts here. Version~3.0.0~\cite{PengWu3}
+extended the crossing to arbitrary distinct real slopes and established
+norm convergence of sharp symmetric truncations. The present version, v3.0.1, makes
+the summation losses explicit in Part~\ref{sec:A} and clarifies
+the sources of the methods. Theorem~\ref{thm:main} is unchanged.
 \end{remark}
 
 \subsection*{Plan of the proof}
@@ -154,10 +206,8 @@ multiplication of a phase modulo one by an irrational number is ambiguous. We fi
 information on one function on the line, and later make the changes of slot only on rational
 subspaces determined by returns of the phases.
 
-We combine our earlier proof for the fixed progression with the argument for the boundary faces
-with real shifts. All estimates needed here are proved below. In particular the proof uses no
-prior singular-integral bound or inverse theorem. The roles of the main estimates are as
-follows.
+The proof uses no prior singular-integral bound or inverse theorem.
+The main estimates have the following roles.
 
 \begin{enumerate}
 \item Part~\ref{sec:D} gives two different accuracies for detecting a residual. A single
@@ -426,9 +476,12 @@ inserting a current projection is \eqref{eq:M32} in \S~\ref{sec:9.1}.
 
 \subsection{Admissible sources}\label{sec:2.1}
 
-An input $X_s$ to a current outer projection can be fixed, or obtained from a fixed input by
-a bounded number of fixed pointwise contractions and the following operators, evaluated at
-depth $s$.
+An input $X_s$ to a current outer projection can be fixed, or obtained from a fixed input
+by composing pointwise maps with the following operators evaluated at depth $s$. The
+total number of factors in a source has a fixed bound. The pointwise maps are
+measurable linear contractions on the Hilbert space fibers. Each may depend on the
+spatial point but is fixed across depths and shared by the entire row family at that
+insertion.
 
 \begin{enumerate}
 \item A nested column projection or its augmented complement, of size bound at most
@@ -449,7 +502,8 @@ taking inherited masks at the new top. For masks take unchanged sets on missing 
 need the following two facts, including on subroots.
 
 First, inserting the current source operator in rows of squared Bessel bound one costs at most
-a polynomial in $k$ in squared bound. For the first type use \eqref{eq:M32}, and subtract for
+a polynomial in $k$ in squared bound. A shared pointwise contraction preserves linearity,
+support and the Bessel bound by composition. For the first type use \eqref{eq:M32}, and subtract for
 a complement. For the second, on any decision cell the removed sets are the prefix of a single
 list of disjoint sets on the full root. Indeed number the deletion cells along each path. The
 $j$-th set in the list is the union of the actual deletions of that number. The number of
@@ -994,7 +1048,7 @@ differences is triangular up to signs with absolute determinant one. Since $D_0$
 symmetric, the fourfold convolution of $1_{D_0}$ at $x-y$ is at least this measure.
 Integrating over $P-P$ gives $|P-P|\le C\gamma^{-C}n$.
 
-For completeness we give the argument of Petridis used here. If a nonempty finite set $B_0$ has
+We give the minimal-growth argument of Petridis~\cite{Petridis}. If a nonempty finite set $B_0$ has
 difference ratio
 $K_0=|B_0-B_0|/|B_0|$, then $|2B_0-2B_0|\le K_0^4 |B_0|$, with $2B_0=B_0+B_0$. Choose
 nonempty $Y\subseteq B_0$ minimizing $k=|Y-B_0|/|Y|$. Adding translates $Y+c$ one at a
@@ -1232,8 +1286,9 @@ in \eqref{eq:D} has absolute degree. In R and P, determinants have order bounded
 dimension, and the Fourier estimates use dimension plus a fixed number of differentiations. Thus
 the degrees in $1+B+\log H$ and in the polynomial in \eqref{eq:F} are absolute. Constants inside
 a logarithm may be absorbed by increasing its starting threshold.
-\item In A, for fixed $b$ and fixed order, the powers bounding $W$ and $K$ in \ref{sec:A12} may
-be chosen independently of the slopes. To see this, absorb fixed constants by an extra power of
+\item In A, for fixed $b$ and fixed order, the powers in $W$, in the aggregate bound
+$\widetilde W$ of \S~\ref{sec:A8} and in the bound for $K$ can be chosen independently
+of the slopes. To see this, absorb fixed constants by an extra power of
 $k$ at each of the finitely many size choices. In \ref{sec:A4.4} the monomials use at most
 fifteen letters and degree $O(n+1)$, with numerical size at most $(1+C_c)^{O(n+1)}$ and $n$
 polynomial in $k$. The linear solves have polynomial order. The repeated stages in
@@ -1242,8 +1297,9 @@ multiply the \textbf{log} count by at most a polynomial in $k$, and $\log E_J=(J
 None of these recurrences iterates a change of coordinates with a slope-dependent exponent. In
 \ref{sec:A9} the factors $|c_j-c_i|^{\pm1}$ are absorbed by the slack in $M,A,K$ for
 sufficiently large $k$. Section~\ref{sec:A10} uses fixed $q=5/2$, and constants from the random
-moments in \ref{sec:A11} are multiplicative. Thus the choice of $\alpha$ and hence of $\sigma$
-in \ref{sec:A12} can be made absolute once $b$ and the order are fixed.
+moments in \ref{sec:A11} are multiplicative. The extra power reserved in \ref{sec:A12}
+for the small loss in $\widetilde W$ is absolute. Thus $\alpha$ and hence $\sigma$ can
+be chosen absolutely once $b$ and the order are fixed.
 \item For the use of \eqref{eq:3.2} take $q=5/2$. The exponents of $L$ in the bounds for the
 sources of \S~\ref{sec:4}, the accuracy powers, and the required $b$ are absolute. For a fixed
 input power $a$ this gives an absolute output power $a'>0$. The constants in
@@ -1285,8 +1341,9 @@ omit any root with identically zero contribution before passing to the last inte
 
 \subsection{Kernel realization}\label{sec:8.1}
 
-We give the line reduction explicitly. The smooth cutoffs constructed in \S~\ref{sec:D9}
-suffice. Take an odd compactly supported Gevrey function $\varphi$ with
+We adapt the alternating dyadic grids used for the progression in
+Hu~\cite[\S~3]{Hu} to the four slopes $c_j$. The smooth cutoffs constructed in
+\S~\ref{sec:D9} suffice. Take an odd compactly supported Gevrey function $\varphi$ with
 $\varphi'''(0)\ne0$ and a compactly supported Gevrey function $\omega_0$ with
 $\sum_{m\in\mathbb Z}\omega_0(X-m)=1$. One can take $X^3$ times an even Gevrey cutoff near
 zero and the convolution of $1_{[0,1]}$ with a compactly supported Gevrey bump of integral
@@ -1590,8 +1647,12 @@ there is a bounded chart of complexity $D$ at order $a_D$ satisfying
 One may take $a_D=6,\ C_*=64$ and use only zeros and ones in the matrix. The constant
 $C_q$ can depend on the fixed kernel class and the normalized slope bound.
 
-The main difficulty is returning a moment of the original $R$. A large moment of a clipped
-residual can be cancelled by its tail. Instead, a single Cauchy--Schwarz step will give many
+The strategy of detecting frequencies of first differences and recovering quadratic
+structure goes back to Gowers~\cite{Gowers} and Green and Tao~\cite{GT}.
+Here we first take differences in real time with the given slopes, then sample
+only the residual. The main difficulty is returning a moment of the original $R$.
+A large moment of a clipped residual can be cancelled by its tail.
+A single Cauchy--Schwarz step will give many
 large matrix coefficients of translations followed by modulations of the full residual. The
 fourth trace moment counts additive relations between the two labels simultaneously. After
 finding a local homomorphism on the labels, a second fourth moment controls its failure of
@@ -1754,8 +1815,9 @@ each distinct difference. The corresponding quadruples are disjoint across diffe
 Here the equality defines the upper-bound factor. In particular
 $1\le K_0=|B_0-B_0|/|B_0|\le K_0'$.
 
-For clarity, $|mB_0-mB_0|\le K_0^{2m}|B_0|$ for positive integers $m$, where $mB_0$
-denotes the $m$-fold sumset. To prove this, choose nonempty $Y\subset B_0$ minimizing
+The minimal-growth argument of Petridis~\cite{Petridis} gives
+$|mB_0-mB_0|\le K_0^{2m}|B_0|$ for positive integers $m$, where $mB_0$
+denotes the $m$-fold sumset. To see this, choose nonempty $Y\subset B_0$ minimizing
 $k=|Y-B_0|/|Y|\le K_0$. For any finite set $C_0$,
 \[
 |Y-B_0+C_0|\le k|Y+C_0|.
@@ -1795,6 +1857,11 @@ The first identity uses a cancelling pair to pad the representation. The second 
 assertion, with no extension to a global homomorphism assumed.
 
 \subsection{A quantitative neighborhood lemma}\label{sec:D4}
+
+We follow the Bogolyubov--Ruzsa argument of Sanders~\cite{Sanders}, combining
+the sampling method for almost-periods of Croot and Sisask~\cite{CS} with
+Chang's bound on the large spectrum~\cite{Chang}. We give both steps to track
+the dimension and radius.
 
 For $S\subset G\setminus\{0\}$ and $0<r_0<1/2$, use the Bohr set and density notation
 \[
@@ -2355,9 +2422,10 @@ No local $L^q$ bound on the residual enters either use.
 \subsection{Keeping a power of the original test level}\label{sec:D11}
 
 We prove the second assertion of \eqref{eq:D}. Use \ref{sec:D1}--\ref{sec:D6} with $M=2$,
-$\delta=u/2$ and the same grid. From now on a polynomial bound means $C_q(1+1/u)^{C_q}$. A
-smaller class of bounds will be $\exp(C_q(1+\log(1/u))^C)$, called controlled in this
-subsection. In particular $1/t_0$ and $p/|E|$ are polynomial by \ref{sec:D2}--\ref{sec:D3}. Put
+$\delta=u/2$ and the same grid. A polynomial bound means $C_q(1+1/u)^{C_q}$. We call
+the second, possibly larger class of bounds $\exp(C_q(1+\log(1/u))^C)$
+\emph{controlled}. These bounds are quasipolynomial in $1/u$. The quantities
+$1/t_0$ and $p/|E|$ are polynomial by \ref{sec:D2}--\ref{sec:D3}. Put
 $B_1=\{(s,\xi(s)):s\in E\}$ as in \ref{sec:D3}. Its difference ratio $K_1$ is polynomial since
 $B_1\subset B_0$ and $|B_0|/|B_1|\le m_0$. We will use \eqref{eq:D18} to control symmetry even
 though the density of $P$ there may be much smaller than any power of $u$.
@@ -2422,8 +2490,10 @@ Let $D_{i+1}$ be their union. After $i$ successes we have
 \[
 m^i |\mathcal D_0|=|D_i|\le K_1^{2(i+2)}|B_1|,
 \]
-by translating into $(i+2)B_1-(i+2)B_1$ and using \ref{sec:D3}. Thus there are at most
-$C_q(1+\log(1/u))^C$ successes. At failure take a maximal disjoint family of fewer than $m$
+by translating into $(i+2)B_1-(i+2)B_1$ and using \ref{sec:D3}. Since $m/K_1^2\ge4$,
+only the logarithm of the controlled ratio $p/|\mathcal D_0|$ enters the bound
+$i\le\log_4(K_1^4 p/|\mathcal D_0|)\le C_q(1+\log(1/u))^C$.
+At failure take a maximal disjoint family of fewer than $m$
 translates. Every member of $B_1$ belongs to one of its centers plus $D_i-D_i$ by intersection.
 Consequently each graph element is a sum of at most $2i+1$ signed elements of one
 polynomial-sized list and a difference of two elements of $\mathcal D_0$.
@@ -2433,8 +2503,10 @@ $v/(100(i+1))$ of one. For the first character use the calculation with $aM_0(t)
 element of $\mathcal D_0$ the needed estimate follows from \eqref{eq:D18} and the multiples
 argument, increasing $J_0$ if necessary. The pairing $(s,\xi)\mapsto sM_0(t)-\xi t$ is additive
 on the entire label space. This gives the second line of \eqref{eq:D33}. Only polynomially many
-characters have been added, and all restrictions on the radius have controlled reciprocals. This
-completes the claim.
+characters have been added, and all restrictions on the radius have controlled reciprocals.
+For a given leakage the log degree in the smoothing below depends on the neighborhood
+only through $|S_1|$ and $\log(1/r')$. We retain the original graph density $|E|/p$
+in the correlation. This completes the claim.
 
 \textbf{Retaining a large correlation.} Set $g=f\overline b$. By the original graph
 correlations, with $|c_s|=1$ chosen to align them,
@@ -2842,12 +2914,12 @@ No Fourier frequency is differentiated in a cutoff.
 \[
 |j^t u|,\qquad j\in\mathbb Z^m,\quad |j|_\infty\le F
 \]
-occupy at most $mL_0$ intervals $[2^h,2^{h+1})$, $h\in\mathbb Z$, where
+occupy at most $mL_{\mathrm{gap}}$ intervals $[2^h,2^{h+1})$, $h\in\mathbb Z$, where
 \[
-L_0=2+\lceil\log_2(2(m+1)m!F^m)\rceil .
+L_{\mathrm{gap}}=2+\lceil\log_2(2(m+1)m!F^m)\rceil .
 \]
 In fact, if there were more, one could choose $m+1$ occupied indices at successive distances
-at least $L_0$, starting with the smallest and deleting $L_0$ consecutive indices each
+at least $L_{\mathrm{gap}}$, starting with the smallest and deleting $L_{\mathrm{gap}}$ consecutive indices each
 time. The corresponding vectors admit a nontrivial integer relation with coefficients of
 absolute value at most $m!F^m$. Choose a maximal independent subfamily and express one more
 vector by Cramer's rule in independent rows, clearing the determinant. In the evaluated
@@ -2855,9 +2927,10 @@ relation the largest term among the participating \emph{unweighted} absolute val
 $m\,m!F^m$ times the next largest. Its nonzero integer coefficient has modulus at least one,
 a contradiction.
 
-Write $n$ for the dimension of $\theta=(A,B,1/r_*)$, $F$ for the integer bound, $L=L_0$, and
-$\beta$ for the common translation in one slot. For either frequency set $\Gamma$ in
-\eqref{eq:P13} this applies to all nonzero differences of two frequencies
+Write $n$ for the dimension of $\theta=(A,B,1/r_*)$, $F$ for the integer bound and
+$\beta$ for the common translation in one slot. Let $L=L_0$ be the common denominator
+from \eqref{eq:P13}. For either frequency set $\Gamma$ the count applies to all
+nonzero differences of two frequencies
 with bound $2F$. It also applies, uniformly in $\xi$, to all nonzero distances
 $|\xi+c\gamma|$ with $\gamma\in\Gamma$ and fixed $c$, by adding a coordinate $1$ to
 the integer vectors and using $(\xi+c\beta,c\theta/L)$. Denote a common upper bound on both
@@ -2996,11 +3069,13 @@ most $C m \sqrt{|J|}E_Z$. To include a boundary band one can sum from $2\delta$ 
 \ref{sec:P2} on the entire strip of width $r_*$, with
 $X=1+\log H+\log(1/\delta)\le\mathcal P(X_1)$.
 
-\textbf{A vector identity on the strip.} Choose finitely many real smooth windows $\rho_h$ on
-the circle, each supported in an open arc of length less than one, with $\sum_h\rho_h^2=1$. For
-example take an overlapping finite cover by translates of a smooth bump positive on a smaller
-arc and divide by the square root of the sum of their squares. Use the tensor products of these
-windows for $Az,Bz$. Their supports determine unique lifts on the respective branches. Index the
+\textbf{A vector identity on the strip.} On the circle take finitely many translates
+$g_h$ of a fixed Gevrey bump, obtained by rescaling and periodizing the bump in
+\eqref{eq:D26}. Use a fixed scale with support inside an open arc of length less
+than one, and choose the translates so that their positive sets cover the circle.
+Put $Q_0=\sum_h g_h^2$ and $\rho_h=g_h Q_0^{-1/2}$. Then $0<c\le Q_0\le C$ and
+$\sum_h\rho_h^2=1$. Use tensor products of these windows for $Az,Bz$.
+Their supports determine unique lifts on the respective branches. Index the
 product windows by $e$, writing $\rho_e(z)$ for their values and $p_{2,e}$ for the pure phase in
 $z$ of \eqref{eq:P8} on this branch. Put $b_e(z)=\rho_e(z)p_{2,e}(z)$, zero off the patch. We
 have
@@ -3038,10 +3113,13 @@ formula the two windows have been included in the smooth factor before Fourier e
 integer residue labels and carries determine the shifts of $\mu,\nu$ but do not alter the pure
 phases. Summing over $d,\mu$ thus defines $a_{\nu,e}(y)$ without any choice of $z$ or cell. The
 bound follows by summing the absolutely convergent series over all patches, carries, and
-residues. Derivatives through the dimension plus three suffice by \ref{sec:R3}. For the
-normalized windows the same derivative costs hold, since the one-dimensional denominator is
-bounded below and the chain rule up to order $l$ costs at most $(C(l+1))^{C(l+1)}$. There are at
-most $\exp(O(\dim A))$ windows. The common denominator in \eqref{eq:P13} works for the whole
+residues. Derivatives through the dimension plus three suffice by \ref{sec:R3}.
+On the fixed range of $Q_0$ the order $l$ derivative of $t^{-1/2}$ is bounded by
+$C^{l+1}l!$. Thus \eqref{eq:D26} and the product and chain rules bound derivatives
+of order $l$ of the normalized windows by $(C(l+1))^{C(l+1)}$. This also holds
+for mixed derivatives of their tensor products in the lift variables, since
+undifferentiated factors have modulus at most one. There are at most
+$\exp(O(\dim A))$ windows. The common denominator in \eqref{eq:P13} works for the whole
 list, as the projections, residue periods and carry grids are fixed before choosing windows. The
 dependence on different translated branch intervals affects the smooth amplitudes only.
 
@@ -3164,8 +3242,11 @@ nonzero $U$. On every dyadic subroot $J$ one has
 \end{gathered}
 \tag{A2}\label{eq:A2}
 \end{equation}
-with $i,j$ the remaining slots. Named arguments always keep their slots. No restriction on
-how the errors are delayed is used.
+with $i,j$ the remaining slots. Named arguments always keep their slots. Once the
+two-$U$ term in \eqref{eq:A2} is removed, the expansion has at most three nonzero
+patterns (five including the two forced zeros). These are the all-$B$ term and the
+terms with a single $U$ in slot $a$ or $a'$. No restriction on how the errors
+are delayed is used.
 \end{itemize}
 
 \begin{theorema}\phantomsection\label{thm:A}
@@ -3200,11 +3281,12 @@ Here is how the sizes in the proof will be used. A \emph{main bound} means
 $\exp((1+k)^{O(1)})$. A \emph{small loss} $G$ means $\exp((1+\log(2+k))^{O(1)})$, with
 exponents allowed to increase a fixed number of times. We will choose
 $P=\lceil h^{-\alpha}\rceil$ with $0<\alpha<1/4$ fixed sufficiently small at the end. In all
-earlier
-constructions only $1\le P\le e^k$ is needed for large $k$. Write $W=(2+k+P)^{O(1)}$ for
-polynomial costs,
-with a different fixed power allowed at each occurrence. The large mode lists may have size
-$\exp(W)$. All powers used here can be bounded before choosing $\alpha$.
+earlier constructions only $1\le P\le e^k$ is needed for large $k$. Write
+$W=(2+k+P)^{O(1)}$ for polynomial costs, with a different fixed power allowed at each
+occurrence. These include dimensions, logarithms of heights, numbers of bins and block
+lengths. The large mode lists may have size $\exp(W)$. We keep the small loss separately
+in the sums starting at \eqref{eq:A26}, since it can exceed every fixed power of $k$
+when $P=1$. All powers used here can be bounded before choosing $\alpha$.
 
 First we reduce to a main bound on the number of actual uses on a path. We then select several
 local reference phases. Projections with increasing sets of columns allow this selection even
@@ -3297,9 +3379,9 @@ $k$, using \eqref{eq:A5} or row duality for the last slot. Throughout the proof
 \sum_I |I|a_I=\int_R\sum_{I\ni z}a_I\,dz.
 \tag{A7}\label{eq:A7}
 \end{equation}
-The term with both $U$'s costs $hk^b|R|$ over all cells by \eqref{eq:A2}. Hence on the
-uses we need only the five patterns with zero or one $U$, each at cost capped at $4h$ per
-normalized cell. Indeed $\min(4h,\sum a_i)\le\sum\min(4h,a_i)$ for nonnegative $a_i$. All
+The term with both $U$'s costs $hk^b|R|$ over all cells by \eqref{eq:A2}. On the
+uses we cap each of the remaining nonzero patterns at $4h$ per normalized cell.
+Indeed $\min(4h,\sum a_i)\le\sum\min(4h,a_i)$ for nonnegative $a_i$. All
 intermediate cells and inherited data are kept. We repeat the construction starting on any
 required subroot.
 
@@ -3308,8 +3390,8 @@ required subroot.
 Every auxiliary column family uses bounded scalar parts, private coordinates, and constant
 refits. All projections are on whole cells, including those needed only for a later use. We
 may extend a finite tree to a grid to the last depth, inheriting columns and adjoining none
-outside the tree. A fixed contraction between Hilbert spaces of values, applied pointwise, is
-harmless in the arguments below.
+outside the tree. Between factors we allow the fixed measurable linear contractions
+on fibers of \S~\ref{sec:2.1}, shared across the rows at each insertion.
 
 \subsubsection{Rows at variable depths}\label{sec:A3.1}
 
@@ -3333,9 +3415,10 @@ the path count, the lower bound on private weights and the upper
 bound one on the scalar parts. The complexity of an amplitude
 does not enter it.
 
-For a fixed pointwise contraction between successive factors, first compose each row with this
-same contraction, which preserves the Bessel bound and the decision cell. This allows the
-argument also for histories using several ambient spaces.
+For a pointwise map $C$ between successive factors, the rows $T_e C$ are linear
+and have the same decision cells. Since $C$ is shared,
+$\sum_e\|T_e C f\|^2\le A\|C f\|_2^2\le A\|f\|_2^2$.
+This permits histories using several ambient spaces.
 
 We also use a finite index version. For a nested sequence of orthogonal projections $L_j$,
 $0\le j\le T$, and any Bessel list $T_e$, replacing $T_e$ by $T_e L_{j(e)}$ costs
@@ -3771,7 +3854,7 @@ winner $a$ and score $g'$. These new arrays can be shared across contexts.
 
 The metadata are the two rounds and two scores, the prefix level, $l,n_0$. Each time they or
 either winning identity change decrement a leading counter starting at $d_0^9$, using
-placeholders on failure. Lexicographic order with counter first gives nonincreasing colors,
+fixed dummy values on failure. Lexicographic order with counter first gives nonincreasing colors,
 encoded in $[1,L]$. A group also records both winners and the exact prefix block and prefix.
 At each cell the vertices assigned that group at that cell are its current centers. A mask may
 still contain other vertices, including centers assigned to the group in the past. Groups are
@@ -3814,7 +3897,7 @@ there or below it. At admission the first inequality gives distance to $z$ at mo
 $(d_0+1)B_1+H_m\le W$.
 
 At an actual group use with center $v$, the winning true score exceeds $(g-1)B_1$, and
-$f_v(s)\le(g-5)B_1$. Every vertex at distance $\le t$ from $v$ satisfies \eqref{eq:A14}.
+$f_v(s)\le(g-5)B_1$. Every present vertex at distance $\le t$ from $v$ satisfies \eqref{eq:A14}.
 Indeed its profile and that of $v$ clip at the lower endpoint through the present time, and
 differ by at most $t$ thereafter since this distance persists. We need two further facts.
 
@@ -3893,7 +3976,7 @@ be dropped. On missing branches use just the inherited spaces as in \S~\ref{sec:
 auxiliary column birth indices are globally distinct. A basic input is $B$ or $U$, viewed
 as physical with zero auxiliary coordinates. Catalog projections act in an enlarged space with
 the same physical coordinate. The maps from the original augmented spaces to the basic
-physical coordinate are pointwise contractions after the original projections. Rank zero
+physical coordinate are pointwise linear contractions after the original projections. Rank zero
 sources for the catalogs are the active original scalar columns. Every new column belongs to a
 tag of an available
 vertex, has a template scalar part and a fresh private coordinate of weight one. A projection
@@ -4360,14 +4443,17 @@ $k$ within a small loss. We give the chain calculation and the analytic argument
 Use three residue classes of block indices. In one class take as events the discarded
 $F_0$'s on required $v$-cells. Within a group link an event to a later one on a descendant
 path if the two have identical or adjacent modes in the later fine graph at height zero. Along
-a chain, at every height $l$, the successive primary sets obey
+a chain of $n$ events, at every height $l$, the successive primary sets obey
 \[
-P_{i,l}\subseteq C_{i,l}\subseteq P_{i+1,l},
+P_{i,l}\subseteq C_{i,l}\quad(1\le i\le n),\qquad
+C_{i,l}\subseteq P_{i+1,l}\quad(1\le i<n),
 \]
-where these are the primary sets of the fine and coarse components of an event mode. The first
-inclusion follows from the same-block test \eqref{eq:A21}, the second from time spacing and
-the link. Each array also increases in height. Put $D'=1+\lceil\log_{1.1}D\rceil$. For $n$
-events the total bad height count from rank inequalities and $l<\Delta$ is at most
+where these are the primary sets of the fine and coarse components of an event mode.
+The first inclusion follows from the same-block test \eqref{eq:A21} even at the
+last event, the endpoint noted by OSVerify~\cite[Issue~01]{OSVerify} and
+Hu~\cite[Remark~2.6]{Hu}. The second uses time spacing and the link.
+Each array also increases in height. Put $D'=1+\lceil\log_{1.1}D\rceil$. The
+total bad height count from rank inequalities and $l<\Delta$ is at most
 \[
 n\Delta(1+D')+(J+1)D'.
 \]
@@ -4441,14 +4527,33 @@ Here and in forms take physical parts, putting physical remainders in the helper
 with zero private coordinates. A $U$ slot has only $S_{G,s}=Z_{G,s}$. These are the fixed
 bases promised in \S~\ref{sec:A6.1}. They can be formed without knowing any helper projection.
 Although their construction uses the later parameters, their number per group, role, leaf and
-use is one. A direct consequence of \eqref{eq:A18}, \eqref{eq:A24} and \eqref{eq:A2} is
+use is one.
+
+For aggregate energy and counting estimates from here on write
+\[
+  \widetilde W=(2+k+P)^C \exp((1+\log(2+k))^{C'}).
+\]
+The fixed exponents may increase a fixed number of times, so this class absorbs
+fixed products of polynomial costs $W$ and small losses $G_0$. In particular the
+$O(\log(2+k))$ row insertions in \S~\ref{sec:A3.1} can cost
+$\exp(O((1+\log(2+k))^2))$. The construction of $M,A,J,K$ and the blockwise
+estimate \eqref{eq:A24} are unchanged. Since $M\ge\exp((1+k+P)^2)$,
+$\widetilde W=o(M^\gamma)$ for every fixed $\gamma>0$, uniformly for
+$1\le P\le e^k$.
+
+We have
 \begin{equation}
 \sum_{I\ {\mathrm{used}}} |I|\sum_{G\ {\mathrm{current}},j}\|S_{j,G,s}\|_I^2
-         \le W|R|.
+         \le \widetilde W |R|.
 \tag{A26}\label{eq:A26}
 \end{equation}
-For the jump use $(u,s]$, whose overlap over all $s$ is $O(K)$. The fixed $V$ is
-repeated at most $K$ times.
+Indeed the intervals $(u,s]$ have overlap $O(K)$, so \eqref{eq:A18} costs
+$O(KG_0)|R|$ for the jumps. Within a block the use cells at each depth are
+disjoint. The fixed $V$ thus costs at most $K$ times the bound in \eqref{eq:A24}.
+For a $U$ role the current group bound following
+\eqref{eq:A18} and \eqref{eq:A2} give $O(k^b)|R|$. Thus for each fixed leaf and
+pattern the sum is $O(KG_0+k^b)|R|$, and the polynomial number of choices is
+absorbed in $\widetilde W$.
 
 Choose offsets uniformly for the groups. The probability that $\zeta_{z,j}(y)\ne1$ at a given
 point is at most $4m\delta_c$. The original $Z_{G,u}$ is already fixed, with pointwise
@@ -4528,27 +4633,31 @@ row argument for \eqref{eq:A24} bounds the sum of $\|1_I T_C\|_2^2$ on these fir
 $G_0|R|$. Use $T_C$ on $I$ in place of $T_e$ on $J'$, with decision cell still at
 $u$, and coarse nonadjacency for outside modes. The row has the same coefficient and path
 multiplicity bounds. For the $V_C$ terms \eqref{eq:A24} costs at most $K G_0|R|$ by
-grouping disjoint cells of one depth. Hence
+grouping disjoint cells of one depth. Including the negligible separation errors
+gives a bound $O((1+K)G_0)|R|$, hence
 \begin{equation}
-\sum_{\mathrm{first\ cells}}|I|\sigma^2\le W|R| .
+\sum_{\mathrm{first\ cells}}|I|\sigma^2\le \widetilde W |R| .
 \tag{A29}\label{eq:A29}
 \end{equation}
 There are only $W$ threshold and type choices, since $\log M\le W$.
 
 Every path containing an occurrence of size in $[\sigma,2\sigma)$ passes through a first
 cell for the threshold $\sigma$ of that representative. Count the representative only once
-on that path for the bin. It follows from \eqref{eq:A7}, \eqref{eq:A26}, \eqref{eq:A29} and
-Markov's inequality that outside a set of paths of measure at most $|R|/20$ all the
-following bounds hold with one fixed $W$, increasing its power if needed. We call these
+on that path for the bin. By \eqref{eq:A7}, \eqref{eq:A26} and \eqref{eq:A29} each of
+the path sums below has integral at most $\widetilde W |R|$. There are at most $W$
+choices of heights, types, bins, slots, leaves and patterns. Apply Markov's inequality
+to the sum of these nonnegative quantities at threshold $20W\widetilde W$.
+Absorbing $20W$ into $\widetilde W$ gives the following simultaneous bounds with one
+fixed $\widetilde W$ outside a set of measure at most $|R|/20$. Call the remaining
 paths good.
 
 \begin{itemize}
 \item All remainder squares along a path, summed over uses, groups,
-leaves and roles, have total $\le W$.
+leaves and roles, have total $\le\widetilde W$.
 
 \item For each height, type, slot and dyadic bin $[\sigma,2\sigma)$
 in the indicated range, the number of distinct representatives occurring in this bin along the
-path, summed over groups, times $\sigma^2$ is at most $W$.
+path, summed over groups, times $\sigma^2$ is at most $\widetilde W$.
 \end{itemize}
 
 Only actual uses are tested. One can count using all uses before later omissions. The path sum
@@ -4564,7 +4673,7 @@ We establish on each good path, for a leaf and one such term, the bound
 \begin{gathered}
    \sum_{I\ {\mathrm{on\ path}}}\min\left(4h,\,
    \left|\sum_{G\ {\mathrm{current}}} H_I(\text{term in }G)\right|\right) \\
-   \le W\big(h\varepsilon^{-20}+\sqrt{\varepsilon}\big)+O(e^{-2k}),
+   \le \widetilde W\big(h\varepsilon^{-20}+\sqrt{\varepsilon}\big)+O(e^{-2k}),
    \qquad 0<\varepsilon<1/10 .
 \end{gathered}
 \tag{A30}\label{eq:A30}
@@ -4692,8 +4801,8 @@ negligible. The total strings through this cutoff are at most $M^{150}$ for larg
 the $M^{-400}$ errors above pay for them and all tuples, uses and groups. The final height
 is averaged with weight $1/|\mathcal J|$ in each string. For an upper bound on the
 nonnegative main terms we can drop this weight once the strings have been summed. All type
-choices, heights, and depth residues cost $W$. Here and below polynomial factors times fixed
-inverse powers of $M$ are negligible by the initial choice in \S~\ref{sec:A7}.
+choices, heights and depth residues cost $W$. Fixed inverse powers of $M$ remain
+negligible even after multiplication by $\widetilde W$, as observed in \S~\ref{sec:A8}.
 
 Bin the $a_{C_j}$ and, if present, $\beta_s$ in powers of two, writing $\sigma_j$ for
 lower endpoints. Drop factors smaller than $M^{-10}$. With at most $M^4$ tuples per group
@@ -4778,14 +4887,15 @@ chronological order. The completion is independent, of fixed final rank, since t
 time is the span of all rows seen. An append just transfers a row from the completion. Every
 exchange more than doubles volume, by multilinearity and the coefficient bound. Initial volume
 is at least one by a nonzero integral minor and final volume at most $(B')^{r'}$ by the
-product of lengths. Hence there are at most $r'(1+\log_2 B')$ such times in a block. Since
-$\log(2n)\le W$ for the core vertex counts, these marks cost at most $W\eta^{-2}$ in
-total. In using this bound one can always use the sum of the three core counts in place of
-$3n$ in the row and dimension estimates. In our application also the side count is at most
-$W M^{22}$ by \eqref{eq:A26} on good paths. For instance $W\le M$ for large $k$ with the
-listed enlargement. Hence $n\le M^{23}$, whereas the spacing factor is at least
-$(10mMA)^{100}$. This both bounds the earlier defects and gives the required ratio of
-consecutive evaluations.
+product of lengths. Hence there are at most $r'(1+\log_2 B')$ such times in a block.
+
+Each core count is at most $M$. On a good path the side count satisfies
+$n_i\le \sigma_i^{-2}\widetilde W\le M^{22}\widetilde W$ by the remainder
+bound of \S~\ref{sec:A8.1}. Since $\widetilde W\le M$ for large $k$, we have
+$n\le M^{23}$, whereas the spacing factor is at least $(10mMA)^{100}$.
+This bounds the earlier defects and gives the required ratio of consecutive
+evaluations. In particular $\log(2n)$ and $\log B'$ are still bounded by $W$.
+Summing over the $O(1/\eta)$ blocks costs at most $W\eta^{-2}$ marks.
 
 Take the union of marks over triples and also mark times when the union of flags has size
 $f_s>\eta n$. There are $O(1/\eta)$ of the latter since $\sum f_s\le12n$. Apart from the
@@ -4799,21 +4909,28 @@ square error from dropping individual flagged functions is required.
 \subsubsection{Summing the bins and groups}\label{sec:A9.4}
 
 For the fixed choices other than group put $U_G=\sum_j n_j\sigma_j^2$. By the good-path
-bounds and the side definition, $\sum_G U_G\le W$. Sort the four counts
-$n_1'\le n_2'\le n_3'\le n_4'=n$, omitting empty groups. The total weighted count per group is
-bounded by
+bounds and the side definition,
+\[
+  \mathcal U:=\sum_G U_G\le\widetilde W,\qquad
+  \sum_G U_G^2\le\mathcal U^2\le\widetilde W^2 .
+\]
+Sort the four counts $n_1'\le n_2'\le n_3'\le n_4'=n$, omitting empty groups.
+The pair bound of \S~\ref{sec:A9.3} and $n_j\sigma_j^2\le U_G$ bound the
+total weighted count per group by
 \[
 n_1'n_2'\prod\sigma_j
    \le U_G^2\sqrt{\frac{n_1'n_2'}{n_3'n_4'}}.
 \]
-Groups with $U_G<\varepsilon$ thus cost at most $W\varepsilon$ together. Those with
-$n_1'<\varepsilon n$ cost at most $W\sqrt\varepsilon$. There are at most $W/\varepsilon$
-remaining groups. Apply \S~\ref{sec:A9.3} with $\eta=\varepsilon^3$. Unmarked times cost at
-most
-$C\eta n^2\prod\sigma_j\le C\varepsilon U_G^2$.
-At marked times pay the original cap $4h$ per time per group. The total is at most
-$W h\varepsilon^{-19}$. Summing all polynomially many choices by subadditivity of the cap proves
-\eqref{eq:A30}.
+Groups with $U_G<\varepsilon$ thus cost at most $\varepsilon\mathcal U$ together.
+Those with $n_1'<\varepsilon n$ cost at most $\sqrt\varepsilon\,\mathcal U^2$.
+There are at most $\mathcal U/\varepsilon$ remaining groups. Apply
+\S~\ref{sec:A9.3} with $\eta=\varepsilon^3$. Unmarked times in one such group
+cost at most $C\eta n^2\prod\sigma_j\le C\varepsilon U_G^2$.
+At marked times pay the original cap $4h$ per time per group. The total for these
+times is at most $4h W\eta^{-6}\mathcal U/\varepsilon
+=4h W\mathcal U\varepsilon^{-19}$. Sum over the polynomially many choices by
+subadditivity of the cap. Absorbing the fixed products of $W$ and $\widetilde W$
+and using $\varepsilon^{-19}\le\varepsilon^{-20}$ proves \eqref{eq:A30}.
 
 \subsection{Short blocks with two bounded inputs}\label{sec:A10}
 
@@ -4836,21 +4953,31 @@ in \ref{sec:A2}--\ref{sec:A9} and use a fixed constant $4h_0$ exceeding the abso
 \eqref{eq:A5} for inputs of norms at most two. No smallness of $h_0$ is needed. The path test in
 \ref{sec:A2} uses only triples of columns. The expansion has one basic pattern. The localization
 in \ref{sec:A4}--\ref{sec:A6.2} needs neither pair smallness nor any helper. Omit \ref{sec:A6.3}
-entirely. All powers $W$ are now polynomial in $k'$, and the bounds $G_0$ are at most the factor
-in \eqref{eq:A33a}.
+entirely. At $P=1$ the construction costs $W$ are polynomial in $k'$. The aggregate
+bound is
+\[
+  \widetilde W=(3+k')^C\exp((1+\log(2+k'))^{C'}),
+\]
+so any fixed product of these bounds and $G_0$ fits the allowance in \eqref{eq:A33a}.
 
 For clarity, exclude the first failure subtrees of \ref{sec:A5.1} and the maximal uses where
 less than half the cell belongs to the good paths of \ref{sec:A8.1}, excluding their descendants
 as well. Their disjoint maximal roots have total length $\le3|R|/20$. The crossing and physical
 errors in \ref{sec:A8} are treated there using the constant cap. Discard uses with the sum of
 the squared remainder norms over current groups and roles above one. Their total length is at
-most $W|R|$ by \eqref{eq:A26}, so this costs only the asserted factor. On the rest the core
+most $\widetilde W |R|$ by \eqref{eq:A26}, so the constant cap gives cost
+$O(\widetilde W)|R|$. On the rest the core
 arguments have bounded square means because $Z$ is a contraction on the basic input and
 \eqref{eq:A25} applies. Terms with at least two remainders are summed directly by \eqref{eq:A5},
-Cauchy--Schwarz and \eqref{eq:A26}, costing $O(W)|R|$. For the other terms apply \eqref{eq:A30}
-with a fixed $\varepsilon=1/20$, distributing the constant cap by subadditivity. In
-\ref{sec:A9.4} the only payment for a marked time is that cap. The path estimate integrates with
-a factor two since each retained cell has at least half its length on good paths. This proves
+Cauchy--Schwarz and \eqref{eq:A26}, costing $O(\widetilde W)|R|$.
+
+For the terms with at least three cores, the all-pairs count at the start of
+\S~\ref{sec:A9.3} suffices. On a good path, for fixed bins, height, types and depth
+residue, the weighted count in each group is at most $U_G^2$ by \S~\ref{sec:A9.4}.
+Thus the sum over groups is at most $(\sum_G U_G)^2\le\widetilde W^2$. There are
+only polynomially many choices in $k'$, and we need no gain from marking times.
+The path estimate integrates with a factor two since each retained cell has at
+least half its length on good paths. This proves
 \eqref{eq:A33a} outside the excluded subtrees. Maximize the original normalized sum over
 subroots of this finite tree. Each excluded subtree satisfies the same hypotheses by refitting
 the inherited columns on restriction. Its cost in normalized units is at most $3/20$ times this
@@ -4910,17 +5037,19 @@ a singular integral on auxiliary variables.
 \subsection{Two or more remainders}\label{sec:A11}
 
 Fix $0<\rho<1/10$. Discard original uses where the sum of squared normalized sizes of all
-current $S$'s or the original $U$'s exceeds $\rho^2$. This costs $W h\rho^{-2}|R|$ by
+current $S$'s or the original $U$'s exceeds $\rho^2$. This costs $\widetilde W h\rho^{-2}|R|$ by
 \eqref{eq:A26}, \eqref{eq:A2} and the original cap. At all other retained cells the $Z$'s
 have norms at most two, the $A$'s at most four by \eqref{eq:A25} and the physical error
-test. Terms with three or more $S$'s therefore cost $W\rho |R|$, using \eqref{eq:A5},
+test. Terms with three or more $S$'s therefore cost $\widetilde W\rho |R|$, using \eqref{eq:A5},
 bounding one remainder by $\rho$, and summing the other two by \eqref{eq:A26} and
 Cauchy--Schwarz. With two $S$'s replace the other two $A$'s by whole $Z$'s. All
 correction terms contain a third remainder or a negligible physical error. The other two roles
 must be basic $B$'s, since a $U$ role has no core. Apply \S~\ref{sec:A6.3}. Restoring
-$B=Y-U$ in \eqref{eq:A20} costs $W\rho|R|$ for terms with a $U$, by its local bound. The
-term with $Y_c,Y_{d'}$ costs $Wh|R|$ by the full pair estimate and local contractions on
-the other two slots. It remains to sum \eqref{eq:A19} at fixed nonzero offset $q-p$ of
+$B=Y-U$ in \eqref{eq:A20} costs $\widetilde W\rho|R|$ for terms with a $U$, by its local
+bound. The term with $Y_c,Y_{d'}$ costs $\widetilde W h|R|$ by the full pair estimate
+and local contractions on the other two slots. In both cases \eqref{eq:A26} sums the
+product of the two remainder norms by Cauchy--Schwarz. It remains to sum
+\eqref{eq:A19} at fixed nonzero offset $q-p$ of
 modulus at most two. The indices $p,q$ here refer to projection bands.
 
 \subsubsection{Freezing the two complementary slots}\label{sec:A11.1}
@@ -4934,20 +5063,21 @@ their values at the start $b_0$ of the block (zero if that start precedes the ro
 We give details of how error tests are counted. For each depth $s$ of that block and each
 group, consider all $s$-cells with a group use in the block there or below. On these cells
 the maximum over the relevant groups of the squared normalized jumps from $b_0$ to $s$ of
-these two arguments has length-weighted sum over all $s$ bounded by $W|R|$. Indeed an
+these two arguments has length-weighted sum over all $s$ bounded by $\widetilde W|R|$. Indeed an
 outer group projection gives \eqref{eq:A18}, and a term with no group projection is shared, so
 use \eqref{eq:A9} just once. For the band differences split the two projections, treating the
 terminal identity separately, and sum over at most $P+1$ indices. After the expansion of
 complements a group projection, if present, is always outermost in the complementary slots.
 The identity in a terminal difference leaves a shared history. The depth intervals have
-multiplicity at most $K$. These observations justify the maximum bound without multiplying a
-shared cost by the number of groups. The number of transfer steps and search terms is a small
-loss. Discard original uses whenever an ancestor in the block, including the use itself, fails
+multiplicity at most $K$. Thus the squared cost is $O((P+1)KG_0)|R|$ without
+multiplying a shared cost by the number of groups. The number of transfer steps and
+search terms is a small loss. Discard original uses whenever an ancestor in the block,
+including the use itself, fails
 the jump bound $\rho$ for its needed comparison. Even propagating to all descendants for
-$K$ depths costs at most $Wh\rho^{-2}|R|$ by the preceding estimate. On remaining uses all
+$K$ depths costs at most $\widetilde W h\rho^{-2}|R|$ by the preceding estimate. On remaining uses all
 relevant frozen complements have norm at most three on the entire internal ancestor hull in
-the block. Inserting the two frozen values in \eqref{eq:A19} costs $W\rho|R|$ by
-\eqref{eq:A5}, using the two $S$ norms and the jump bound. Even summing the $O(P)$ band
+the block. Inserting the two frozen values in \eqref{eq:A19} costs $\widetilde W\rho|R|$ by
+\eqref{eq:A5} and \eqref{eq:A26}, using the two $S$ norms and the jump bound. Even summing the $O(P)$ band
 terms is permitted for this error. We retain the coupled sum for the frozen term.
 
 \subsubsection{Fixed lists for the two changing slots}\label{sec:A11.2}
@@ -4984,8 +5114,10 @@ $O(\log(2+K))$. At a given length a position is the particular binary interval c
 prefix. Use the \emph{same} position function for all cells selecting this interval,
 restricting it only to their union. No energy is charged more than once for repeats of the
 same position. For $W_s=T'_s V$ apply the finite version of \eqref{eq:A9} at each length and
-\eqref{eq:A24}. All helper averages are coupled across times for these inequalities, with no
-enumeration cost for their pads.
+\eqref{eq:A24}. At each fixed length we charge $V$ once per block by \eqref{eq:A24}.
+Charging it at each use as in \eqref{eq:A26} would introduce a factor $K$. All
+helper averages are coupled across times for these inequalities, with no enumeration
+cost for their pads.
 
 For $W_s=T'_s(Z_{G,s}-Z_{G,u})$ the base cost uses \eqref{eq:A18} on $(u,b_0]$ of bounded
 overlap across blocks. The difference is
@@ -5113,7 +5245,7 @@ union of the omissions over the finitely many patterns. The first two exceptiona
 can be merged by taking their maximal roots.
 
 For precision concerning the expansion, first remove the two-$U$ term by \eqref{eq:A2} and
-the inactive cells by \S~\ref{sec:A2}. On a use, cap the sum of the five basic forms by $4h$,
+the inactive cells by \S~\ref{sec:A2}. On a use, cap the sum of the remaining basic forms by $4h$,
 then distribute the cap by subadditivity. Apply the insertion identity \eqref{eq:A17}, keeping
 that cap available per leaf. Expand \eqref{eq:A25}, first bounding the entire physical
 approximation error. For each choice of three or four core slots the cap and \eqref{eq:A30}
@@ -5124,7 +5256,7 @@ apart from the exceptional roots, a total divided by $|R|$ bounded by
 \begin{equation}
 \begin{aligned}
    &C(e^{-2k}+hk^b)
-   + W\left(h\varepsilon^{-20}+\sqrt\varepsilon+h\rho^{-2}+\rho+h\right)\\
+   + \widetilde W\left(h\varepsilon^{-20}+\sqrt\varepsilon+h\rho^{-2}+\rho+h\right)\\
    &\qquad + C_\kappa P^{-1/2}G_0(2+K)^\kappa .
 \end{aligned}
 \tag{A37}\label{eq:A37}
@@ -5144,19 +5276,33 @@ edge tolerance follows the counts. The radii of paths in \S~\ref{sec:A5} are pol
 $k+P$. The determinants, periodizations and first-match lists have logarithms polynomial in
 $k+P$. Equations \eqref{eq:A21}--\eqref{eq:A23} require only polynomially many further
 factors in these logarithms to define $K$. The number of exceptional blocks per primary and
-the strong chain length have no power of $P$. The required weak bounds for counting, top
-selection and errors use only powers of these logarithms and $K$. The small losses in
+the strong chain length have no power of $P$. The aggregate bounds for counting,
+top selection and errors use fixed powers of these logarithms and $K$ together
+with the small losses in \eqref{eq:A18} and \eqref{eq:A24}. The small losses in
 \eqref{eq:A36} use main projection bounds, $\log K$, polynomial factors in $k$ and
 products of length $O(\log(2+k))$. The exponent in the small loss from \ref{sec:A10} is fixed
 before choosing $\kappa$. Higher moments for the random stop affect the multiplicative constant
 only.
 
-Choose finite $c_K,c_W\ge1$ bounding $2+K$ and the $W$ in \eqref{eq:A37} by $(2+k+P)^{c_K}$ and
-$(2+k+P)^{c_W}$. Choose $0<\kappa<1/(8c_K)$. Set $\varepsilon=h^{1/50},\ \rho=h^{1/10}$ and
-choose $0<\alpha<1/4$ with $2c_W\alpha<1/200$, $P=\lceil h^{-\alpha}\rceil$. Then $2+k+P\le P^2$
-for large $k$, and $G_0=P^{o(1)}$. The smallest exponent of $h$ inside the parentheses
-multiplying $W$ is $1/100$. Hence that term is $O(h^{1/200})$, and the last term is
-$O_\kappa(P^{-1/8})$.
+Fix $c_K\ge1$ with $2+K\le(2+k+P)^{c_K}$ and take $C,C'$ for the final
+$\widetilde W$ in \eqref{eq:A37}. Before choosing $\alpha$, set $c_W=C+1$,
+reserving one extra power of $2+k+P$ for the exponential factor. Choose
+$0<\kappa<1/(8c_K)$, set $\varepsilon=h^{1/50}$ and $\rho=h^{1/10}$, and
+choose $0<\alpha<1/4$ with $2c_W\alpha<1/200$. Now put $P=\lceil h^{-\alpha}\rceil$.
+Since $\log P\sim 2\alpha k^\theta$ and $(1+\log(2+k))^{C'}=o(k^\theta)$,
+for sufficiently large $k$ we have $2+k+P\le P^2$ and
+\[
+\begin{aligned}
+  \exp((1+\log(2+k))^{C'})&=P^{o(1)}\le 2+k+P,\\
+  \widetilde W&\le(2+k+P)^{c_W}\le P^{2c_W}.
+\end{aligned}
+\]
+Only the threshold for $k$ in this absorption depends on the chosen $\alpha$.
+
+The five powers of $h$ in parentheses are $3/5,1/100,4/5,1/10,1$.
+The middle term of \eqref{eq:A37} is therefore
+$O(h^{1/100-2c_W\alpha})=O(h^{1/200})$. Since $G_0=P^{o(1)}$, the coupled
+term is $O_\kappa(P^{-1/2+2c_K\kappa+o(1)})=O_\kappa(P^{-1/8})$.
 
 Finally maximize the original normalized sum over all nonempty tree subroots, writing $Z$
 for this finite maximum. Empty restrictions cost zero. For a set-aside root use its entire
@@ -5351,35 +5497,99 @@ priority. There is no claim of formal verification or independent refereeing.
 \section*{Author contributions and AI disclosure}
 Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\phantomsection
 \addcontentsline{toc}{section}{References}
+
+\bibitem{Chang}
+Mei-Chu Chang.
+\href{https://doi.org/10.1215/S0012-7094-02-11331-3}{A polynomial bound in Freiman's theorem}.
+\emph{Duke Math. J.} \textbf{113} (2002), 399--419.
+
+\bibitem{CS}
+Ernie Croot and Olof Sisask.
+\href{https://doi.org/10.1007/s00039-010-0101-8}{A probabilistic technique for finding almost-periods of convolutions}.
+\emph{Geom. Funct. Anal.} \textbf{20} (2010), 1367--1396.
+
+\bibitem{Demeter}
+Ciprian Demeter.
+\href{https://doi.org/10.1017/S0143385707001101}{Divergence of combinatorial averages and the unboundedness of the trilinear Hilbert transform}.
+\emph{Ergodic Theory Dynam. Systems} \textbf{28} (2008), 1453--1464.
+\href{https://arxiv.org/abs/0712.2494}{arXiv:0712.2494}, Theorem~2.5.
+
+\bibitem{Gowers}
+W.~T. Gowers.
+\href{https://doi.org/10.1007/s000390050065}{A new proof of Szemer\'edi's theorem for arithmetic progressions of length four}.
+\emph{Geom. Funct. Anal.} \textbf{8} (1998), 529--551.
+
+\bibitem{GT}
+Ben Green and Terence Tao.
+\href{https://doi.org/10.1017/S0013091505000325}{An inverse theorem for the Gowers $U^3(G)$ norm}.
+\emph{Proc. Edinb. Math. Soc.} (2) \textbf{51} (2008), 73--153.
 
 \bibitem{Hu}
 Bingyang Hu.
-\href{https://arxiv.org/abs/2610.39096v1}{arXiv:2610.39096v1}
-(2026), Theorem~1.1, Corollary~1.4 and Remark~2.6.
+Sparse domination and an extended $L^p$ range for the trilinear Hilbert transform.
+\href{https://arxiv.org/abs/2610.39096v1}{arXiv:2610.39096v1}, October 29, 2026.
+Theorem~1.1, Corollary~1.4, Remark~2.6 and \S~3.
 
 \bibitem{MTT}
 Camil Muscalu, Terence Tao and Christoph Thiele.
-Multi-linear operators given by singular multipliers.
+\href{https://doi.org/10.1090/S0894-0347-01-00379-4}{Multi-linear operators given by singular multipliers}.
 \emph{J. Amer. Math. Soc.} \textbf{15} (2002), 469--496.
+\href{https://arxiv.org/abs/math/9910039}{arXiv:math/9910039}, Theorems~1.1 and~13.1.
 
 \bibitem{OpenAI}
 OpenAI.
-\href{https://github.com/openai/math/blob/main/preprints/An-L3-bound-for-the-trilinear-Hilbert-transform-October-5-2026/paper.pdf}{An $L^3$ bound for the trilinear Hilbert transform}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/An-L3-bound-for-the-trilinear-Hilbert-transform-October-5-2026/paper.pdf}{An $L^3$ bound for the trilinear Hilbert transform}.
 Entry 086, October 5, 2026.
+
+\bibitem{OSVerify}
+OSVerify.
+\href{https://osverify.github.io/cases/trilinear-hilbert.html}{Review of \emph{An $L^3$ bound for the trilinear Hilbert transform}}.
+Issue~01, \emph{The bad-density chains lemma is missing an endpoint hypothesis},
+on Lemma~8.6 of the October 5, 2026 preprint.
 
 \bibitem{PengWu1}
 Qian Peng and Peiwei Wu.
 \emph{Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two}.
-Zenodo, v1.0.0, December 30, 2026.
+Zenodo, v1.0.0 (2026).
 \href{https://doi.org/10.5281/zenodo.25781036}{10.5281/zenodo.25781036}.
 
 \bibitem{PengWu2}
 Qian Peng and Peiwei Wu.
 \emph{Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform}.
-Zenodo, v2.0.0, December 30, 2026.
+Zenodo, v2.0.0 (2026).
 \href{https://doi.org/10.5281/zenodo.25782493}{10.5281/zenodo.25782493}.
+
+\bibitem{PengWu3}
+Qian Peng and Peiwei Wu.
+\emph{Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform with Arbitrary Distinct Real Slopes}.
+Zenodo, v3.0.0 (2026).
+\href{https://doi.org/10.5281/zenodo.25784903}{10.5281/zenodo.25784903}.
+
+\bibitem{Petridis}
+Giorgis Petridis.
+\href{https://doi.org/10.1007/s00493-012-2818-5}{New proofs of Pl\"unnecke-type estimates for product sets in groups}.
+\emph{Combinatorica} \textbf{32} (2012), 721--733.
+
+\bibitem{Roos}
+Joris Roos.
+\href{https://github.com/roos-j/lean-trilinearht}{Formalization of boundedness of the trilinear Hilbert transform}.
+Project repository, 2026. See the accompanying
+\href{https://github.com/roos-j/lean-trilinearht/blob/7b4209609e6a7fb9d9935973ee8541495f943660/blueprint/formalization_blueprint.tex}{\emph{A forward formalization blueprint for the $L^3$ trilinear Hilbert transform estimate}},
+October 8, 2026, \S\S~3--5 and 9--15.
+
+\bibitem{Sanders}
+Tom Sanders.
+\href{https://doi.org/10.2140/apde.2012.5.627}{On the Bogolyubov--Ruzsa lemma}.
+\emph{Anal. PDE} \textbf{5} (2012), 627--655.
+
+\bibitem{Tao}
+Terence Tao.
+\href{https://doi.org/10.1007/s13348-015-0162-y}{Cancellation for the multilinear Hilbert transform}.
+\emph{Collect. Math.} \textbf{67} (2016), 191--206.
+\href{https://arxiv.org/abs/1505.06479}{arXiv:1505.06479}.
 
 \end{thebibliography}
 \end{document}

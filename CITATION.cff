@@ -10,7 +10,7 @@ authors:
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "3.0.0"
+version: "3.0.1"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face"
 preferred-citation:
@@ -23,7 +23,8 @@ preferred-citation:
     - family-names: Wu
       given-names: Peiwei
   year: 2026
-  version: "3.0.0"
+  version: "3.0.1"
+  notes: "The preceding preprint v3.0.0 is archived at https://doi.org/10.5281/zenodo.25784903."
   identifiers:
     - type: doi
       value: "10.5281/zenodo.25781035"
