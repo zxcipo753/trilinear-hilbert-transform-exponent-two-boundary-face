@@ -1,0 +1,32 @@
+{
+  "title": "Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-30",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We prove bounds for the trilinear Hilbert transform with fixed shifts t, 2t and 3t under the scaling relation 1/r = 1/p₁ + 1/p₂ + 1/p₃. One input exponent may equal two when the other two belong to (2, ∞] and at least one is finite. This includes 2/3 < r < 1. We also obtain the output exponent r = 2 when every input exponent belongs to (2, ∞], together with the corresponding estimates for finite sequences on the integers. A local estimate gains a summable factor over the square root of the density. The proof includes detection of a square-integrable residual, prediction from two quadratic charts and a uniform estimate obtained by absorption at finite depth. We show that a capped sum of individual resonance moduli can have sharp order δ^(2/3) when the signed sums have order δ, and that conversion to ordinary quadratic phases on the birth interval has no uniform coefficient bound at fixed chart complexity. The program verify.py checks finite projection, counting, parameter and resonance identities.",
+  "keywords": [
+    "harmonic analysis",
+    "trilinear Hilbert transform",
+    "multilinear singular integrals",
+    "arithmetic progressions",
+    "quadratic phases"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}
