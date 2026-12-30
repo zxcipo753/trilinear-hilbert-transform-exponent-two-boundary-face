@@ -1170,14 +1170,20 @@ def dyadic_occupancy_and_annuli():
 
 @test
 def local_and_global_exponents():
-    # Local cost and induction losses. The weakest geometric power is kappa/12.
+    # In (6.5) the two density powers agree. The limiting value at q=3
+    # bounds them from below throughout 2 < q < 3.
     k = Poly('kappa')
     m = k/1000
-    assert k/12-9*m == Q(223,3000)*k
+    assert k/4-7*m == Q(243,1000)*k
     for p in (1,2,3):
-        assert Q(1,12)-Q(2*p+3,1000)>0
-        assert Q(1,2)-Q(1,3)>Q(1,1000)
-        assert 1-Q(1,4)>0
+        assert Q(1,4)-Q(p+4,1000)>0
+        for kap in (Q(1), Q(1,20), Q(1,10**6)):
+            loss = kap/1000
+            theta = loss/2
+            q = 1/(Q(1,2)-theta)
+            tau_power = kap*q/(q+1)
+            assert 2 < q < 3 and tau_power/q == kap-tau_power == kap/(q+1)
+            assert tau_power/q-4*loss-p*theta > kap/4-7*loss
     # Basic finite convex hull test of the truncated cube via dependent rounding.
     for cap in (2,3):
         for v in product(range(5),repeat=4):
@@ -1201,13 +1207,14 @@ def local_and_global_exponents():
     assert a*t-a*u+v*(u-t)==-(v-a)*(t-u)
     assert a*t-a*u==-a*(u-t)
     for gain in (Q(1,50),Q(1,10000),Q(1,10**8)):
-        eta = gain/2
+        eta = gain
         for p in ((Q(1,2),Q(1,2),0),(Q(1,2),)*3,(Q(1,2)+eta/2,)*3,
-                  ((Q(1,2)-eta/2)/3,)*3,(Q(1,2),0,0),(Q(1,2)+eta/2,Q(1,12),Q(1,12))):
+                  ((Q(1,2)-eta/2)/3,)*3,((Q(1,2)-eta*Q(999,1000))/3,)*3,
+                  (Q(1,2)+eta*Q(999,1000),)*3,(Q(1,2),0,0),(Q(1,2)+eta/2,Q(1,12),Q(1,12))):
             s = sum(p)
             assert 1/s>Q(1,2) and s>Q(1,2)-eta and max(p)<Q(1,2)+eta
             alpha = list(p)+[max(0,1-s)]
-            powers = [a+eta/8 if a else 0 for a in alpha]
+            powers = [a+min(eta/8,(Q(1,2)+gain-a)/2) if a else 0 for a in alpha]
             assert max(powers)<=Q(1,2)+gain and sum(powers)<=3*(Q(1,2)+gain)
             if s>1:
                 assert sum(a/s for a in p)==1
@@ -1267,13 +1274,171 @@ def kernel_cancellation_and_cutoffs():
 
 
 @test
+def decreasing_restrictions_and_maximal_averages():
+    # All lifetimes on four atoms, including empty initial masks and
+    # simultaneous resets. The sets at two precisions need not be nested.
+    cells = [frozenset(I) for h in range(3) for I in parts(4,h)]
+    for life in product(range(4),repeat=4):
+        true = [frozenset(x for x in I if life[x] > (i+1).bit_length()-1)
+                for i,I in enumerate(cells)]
+        def freeze(d):
+            frozen, resets, deleted = [], [], set()
+            for i,I in enumerate(cells):
+                B = true[0] if i == 0 else frozen[(i-1)//2] & I
+                if len(B-true[i]) > d*len(I):
+                    assert deleted.isdisjoint(B-true[i])
+                    deleted.update(B-true[i])
+                    resets.append(I)
+                    B = true[i]
+                assert true[i] <= B <= I and len(B-true[i]) <= d*len(I)
+                frozen.append(B)
+            for J in cells:
+                assert d*sum(len(I) for I in resets if I<=J) <= len(J)
+            return frozen
+        for d in (Q(1),Q(1,2),Q(1,4),Q(1,8)):
+            B,C = freeze(d),freeze(d/2)
+            for i,I in enumerate(cells):
+                assert len(B[i]^C[i]) <= 2*d*len(I)
+            def values(i):
+                return [(int(x in B[i])-int(x in C[i]))*(-1)**x*(x+1) for x in range(4)]
+            variation = sum(abs(values(i)[x]-values((i-1)//2)[x])
+                            for i in range(1,7) for x in cells[i])
+            assert variation <= 2*sum(range(1,5))
+            for i in range(3):
+                g = values(i)
+                a = avg(g,cells[i])
+                children = cells[2*i+1:2*i+3]
+                assert sum(len(U)*(avg(g,U)-a)**2 for U in children) == (
+                    sum(len(U)*avg(g,U)**2 for U in children)-len(cells[i])*a*a)
+    # Moments of w(v)=chi(v)-chi(v/2)/8 for an even test profile.
+    # Integration by parts multiplies the l-th moment by l.
+    for l in range(4):
+        profile_moment = 0 if l%2 else Q(2,l+1)
+        assert l*(1-Q(2**(l+1),8))*profile_moment == 0
+    for A,B in combinations((1,2,4,8),2):
+        for a in (1,2,3,4,8):
+            assert int(A<a<B) == int(A<a)-int(B<=a)
+    for x in (Q(1,100),Q(1,10**6)):
+        assert Q(1,4)+2*x*(1/(4*x)+Q(1,4)) < 1
+    # Exact pulse intersections for signed primitive shifts. Enumerate the
+    # breakpoints in a full period, including their boundary values.
+    for c,b in (((1,2,3),(1,0,0)), ((-2,3,5),(1,1,0)), ((6,10,-15),(1,1,1))):
+        assert dot(c,b)==1
+        h = Q(1,200*sum(map(abs,b))*max(map(abs,c)))
+        for v in (-h/2,Q(0),h/2):
+            cuts = {Q(-1,2),Q(1,2)}
+            for a in c:
+                for z in range(-abs(a),abs(a)+1):
+                    for t in ((z-v-h)/a,(z-v+h)/a):
+                        if abs(t)<=Q(1,2):
+                            cuts.add(t)
+            ends = sorted(cuts)
+            for u in cuts | {(x+y)/2 for x,y in zip(ends,ends[1:])}:
+                coords = [v+a*u for a in c]
+                hits = all(abs(x-round(x))<=h for x in coords)
+                assert hits == all(abs(x)<=h for x in coords)
+                if abs(u)<=h/(2*max(map(abs,c))):
+                    assert hits
+                if hits:
+                    assert abs(u)<Q(1,4)
+                    for k in (-3,-1,1,5):
+                        assert abs(1/(k+u)-Q(1,k))<=Q(1,k*k)
+    # Strict interior margin in the mixed sparse example.
+    for c in (Q(1,15),Q(1,10000)):
+        a = [Q(1,2)+c/2]*3+[c]
+        assert max(a)+c/10 < Q(1,2)+c and 1 < sum(a) < 3*(Q(1,2)+c)-4*c/10
+
+
+@test
+def simultaneous_resets_and_variation():
+    # Work before division of the selector by sqrt(W).
+    for w in (1,2,3):
+        for ends in combinations_with_replacement(range(6),2*w):
+            for signs in product((-1,1),repeat=w):
+                seq = [sum(signs[j] for j in range(w)
+                           if ends[2*j]<=s<ends[2*j+1]) for s in range(5)]
+                assert max(map(abs,seq))<=1
+                assert sum(abs(a-b) for a,b in zip(seq,seq[1:]))<=2*w
+                for mask in range(1,32):
+                    sub = [x for j,x in enumerate(seq) if mask & (1<<j)]
+                    assert sum((a-b)**2 for a,b in zip(sub,sub[1:]))<=8*w
+    # Four monotone endpoints, with a common reset on each cell.
+    cells = [frozenset(I) for h in range(4) for I in parts(8,h)]
+    endpoints = list(combinations_with_replacement(range(5),4))
+    for seed in range(32):
+        e = [endpoints[(seed+13*x)%len(endpoints)] for x in range(8)]
+        for d in (Q(1,2),Q(1,4),Q(1,16)):
+            last, resets, lost = [], [], set()
+            for i,I in enumerate(cells):
+                s = (i+1).bit_length()-1
+                h = last[(i-1)//2] if i else 0
+                gap = {(x,j) for x in I for j in range(4) if h<e[x][j]<=s}
+                if len(gap)>d*len(I):
+                    assert lost.isdisjoint(gap)
+                    lost.update(gap)
+                    resets.append(I)
+                    h = s
+                last.append(h)
+                for x in I:
+                    a,b,c,t = e[x]
+                    assert int(a<=h<b)+int(c<=h<t)<=1
+                    if i:
+                        assert last[(i-1)//2]<=h<=s
+            for J in cells:
+                assert d*sum(len(I) for I in resets if I<=J)<=4*len(J)
+    # The columns below are signed point masses at 1, 2, 3 with
+    # moments of orders 1, 2, 3 dual to the coordinate vectors.
+    dual = ((Q(3),-Q(3,2),Q(1,3)),
+            (-Q(5,2),Q(2),-Q(1,2)),
+            (Q(1,2),-Q(1,2),Q(1,6)))
+    for R in (2,5,41):
+        for j,l in product(range(1,4),repeat=2):
+            val = sum(c*(x*R)**l for x,c in enumerate(dual[j-1],1))
+            assert val/R**j == int(l==j)
+    for rho in (Q(201,100),Q(3),Q(50)):
+        eps = (Q(1,2)-1/rho)/2
+        assert 0<eps and Q(1,2)+eps<1-1/rho
+    for k in range(-30,31):
+        assert Q(1,max(1,abs(k))**2)<=Q(2,1+k*k)
+
+
+@test
+def variation_obstruction():
+    # sin(2 pi b/4) on a uniform base-four digit. Convolution gives
+    # the exact law of the sums without listing words of length 32.
+    law = Counter({0: 1})
+    for m in range(1,33):
+        sums = Counter()
+        for s,count in law.items():
+            for x in (0,1,0,-1):
+                sums[s+x] += count
+        law = sums
+        assert sum(law.values())==4**m
+        assert 2*sum(s*s*v for s,v in law.items())==m*4**m
+        assert sum(s**4*v for s,v in law.items())<=4*m*m*4**m
+        assert 128*sum(v for s,v in law.items() if s>=0 and 4*s*s>=m)>=4**m
+    for n in (1,4,8,16):
+        # Doubled exponents in D^j a_v and D^j a_u.
+        for u,v in combinations(range(n+1),2):
+            for j in range(1,n+1):
+                assert (2*(j-v)-1 < 0 < 2*(j-u)-1) == (u<j<=v)
+    for K in range(2,12):
+        M = 1
+        while M<8*K*K:
+            M *= 2
+        for m in (1,2,4):
+            assert M*M*m >= 4*K*K*(2*M*m)
+
+
+@test
 def document_references():
     s = Path(__file__).resolve().with_name('main.tex').read_text(encoding='utf8')
     tags = re.findall(r'\\tag\{([^}]+)\}', s)
     assert len(tags) == len(set(tags))
     assert set('M1 T L M3 M6 M11 M32 D D4 D6 D18 D33 D35 F P22 P23 P24 A4 A4b A32 A37'.split()) <= set(tags)
     assert s.count('{') == s.count('}')
-    assert '/Users/' not in s and 'C_N(Q)' not in s
+    assert not re.search(r'/(?:Users|home|root|content)/',s) and 'C_N(Q)' not in s
+    assert {'M*', '8.4', '8.5'} <= set(tags)
     assert sorted(re.findall(r'\\begin\{([^}]+)\}', s)) == sorted(re.findall(r'\\end\{([^}]+)\}', s))
 
 
