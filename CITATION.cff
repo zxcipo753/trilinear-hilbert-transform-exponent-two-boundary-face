@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "Please cite this release when using the manuscript or its verification program."
+message: "Please cite the preprint for the mathematical results and this software release for the finite checks."
 type: software
-title: "Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform"
+title: "Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform with Arbitrary Distinct Real Slopes"
 authors:
   - family-names: Peng
     given-names: Qian
@@ -10,12 +10,28 @@ authors:
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "2.0.0"
+version: "3.0.0"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face"
+preferred-citation:
+  type: article
+  title: "Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform with Arbitrary Distinct Real Slopes"
+  authors:
+    - family-names: Peng
+      given-names: Qian
+      email: qianpeng@student.unimelb.edu.au
+    - family-names: Wu
+      given-names: Peiwei
+  year: 2026
+  version: "3.0.0"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.25781035"
+      description: "Concept DOI for all versions of the preprint."
 keywords:
   - harmonic analysis
   - trilinear Hilbert transform
+  - real slopes
   - multilinear singular integrals
   - arithmetic progressions
   - quadratic phases

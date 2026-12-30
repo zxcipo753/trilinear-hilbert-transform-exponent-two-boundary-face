@@ -1,66 +1,58 @@
-# Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform
+# Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform with Arbitrary Distinct Real Slopes
 
-Qian Peng and Peiwei Wu · December 30, 2026 · v2.0.0  
+Qian Peng and Peiwei Wu · v3.0.0 · 2026-12-30  
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Manuscript source](main.tex) · [Finite checks](verify.py) · [Citation metadata](CITATION.cff) · [Concept DOI 10.5281/zenodo.25781035](https://doi.org/10.5281/zenodo.25781035)
+[Manuscript](main.tex) · [Finite checks](verify.py) · [Repository](https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face) · [Citation](CITATION.cff) · [Deposit metadata](.zenodo.json) · [Concept DOI 10.5281/zenodo.25781035](https://doi.org/10.5281/zenodo.25781035)
 
-This work was formerly titled *Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two* in [v1.0.0, DOI 10.5281/zenodo.25781036](https://doi.org/10.5281/zenodo.25781036). The present range contains both earlier faces, with one input exponent equal to two or with output exponent two, and crosses both thresholds.
+## Main estimate
 
-## The estimate
-
-For Schwartz functions on the line, take the symmetric principal value
+For pairwise distinct real numbers $0,c_1,c_2,c_3$, define the symmetric principal value on Schwartz functions by
 
 $$
-T(f_1,f_2,f_3)(x)=\operatorname{pv}\int_{\mathbb R}
-    f_1(x+t)f_2(x+2t)f_3(x+3t)\,\frac{dt}{t}.
+T_c(f)(x)=\operatorname{pv}\int_{\mathbb R}
+  \prod_{j=1}^3 f_j(x+c_j t)\,\frac{dt}{t}.
 $$
 
-Theorem 1 gives $\|T(f_1,f_2,f_3)\|_r\le C_{\mathbf p}\prod_j\|f_j\|_{p_j}$ for some absolute $0<\eta<1/12$ whenever
+Theorem 1 gives $\|T_c(f)\|_r\le C\prod_{j=1}^3\|f_j\|_{p_j}$ for an absolute $0<\eta<1/12$ whenever
 
 $$
-\frac1{p_j}<\frac12+\eta\quad(1\le j\le3),\qquad
-s=\sum_{j=1}^3\frac1{p_j}=\frac1r>\frac12-\eta .
+\max_{1\le j\le3}\frac1{p_j}<\frac12+\eta,\qquad
+\frac1r=\sum_{j=1}^3\frac1{p_j}>\frac12-\eta.
 $$
 
-We set $1/\infty=0$ and use the integral quasi-norm for $r<1$. The same bounds hold for finitely supported sequences on the integers, with a sum over nonzero integers $n$ and kernel $1/n$.
+Here $1/\infty=0$. The gain is independent of the slopes, even for irrational ratios. The constant depends only on the exponents and the ratio of the smallest to the largest slope distance. Sharp symmetric truncations converge in $L^r$ for general inputs, with the integral quasi-norm for $r<1$.
 
-| Inputs | Consequence |
-| --- | --- |
-| $1/p_1=1/2+\eta/2$ and $p_2=p_3=12$ | An open Banach neighborhood with $p_1<2$ and $1/r=2/3+\eta/2$ |
-| $(2,2,p)$ in any order, $2\le p\le\infty$ | $1/r=1+1/p$, including strong bounds at $(2,2,2)\to2/3$ and $(2,2,\infty)\to1$ |
-| $1/p_j=(1/2-\eta/2)/3$ for each $j$ | $r=2/(1-\eta)>2$ |
+- Every ordering of $(2,2,p)$ gives $1/r=1+1/p$ for $2\le p\le\infty$, including $(2,2,2)\to2/3$ and $(2,2,\infty)\to1$.
+- Taking $1/p_1=1/2+\eta/2$ and $p_2=p_3=12$ gives a Banach estimate with $p_1<2$.
+- Taking all three reciprocals equal to $(1/2-\eta/2)/3$ gives $r=2/(1-\eta)>2$.
 
-No numerical value of $\eta$ is asserted. The full $K=2$ simplex and $(3/2,12,12)\to6/5$ remain open here.
+The full exponent simplex and pointwise convergence for rough inputs remain outside the theorem. Section O6 explains why the norm bound cannot be uniform through slope collisions.
 
-[OpenAI, entry 086](https://github.com/openai/math/blob/main/preprints/An-L3-bound-for-the-trilinear-Hilbert-transform-October-5-2026/paper.pdf) of October 5, 2026, proves $(3,3,3)\to1$. [Joris Roos](https://github.com/roos-j/lean-trilinearht) formalized this bound in Lean. [Bingyang Hu, Theorem 1.1](https://arxiv.org/abs/2610.39096v1) established the open region $2<p_j<\infty$, $2/3<r<2$, including the quasi-Banach interval $2/3<r<1$. The manuscript proves its estimates without assuming a prior bound for this transform or a signed first-fit estimate.
+## Proof and context
 
-## Reading the proof
+Muscalu–Tao–Thiele require $k<n/2$ for a singular subspace of dimension $k$ and $n$ functions. Here $k=2$ and $n=4$. [OpenAI, entry 086](https://github.com/openai/math/blob/main/preprints/An-L3-bound-for-the-trilinear-Hilbert-transform-October-5-2026/paper.pdf) treated $(3,3,3)\to1$ for the fixed progression. Joris Roos formalized that estimate for Schwartz functions. [Bingyang Hu, arXiv:2610.39096v1](https://arxiv.org/abs/2610.39096v1) proved the open finite-input range $2<p_j<\infty$, $2/3<r<2$ in Theorem 1.1. Corollary 1.4 separately treats one infinite input with the others finite and above two when $1<r<2$. The proof here is self-contained and assumes no preprint result.
 
-The local theorem in Section 1 gains a fixed power over the square root of each of up to three support densities. The absolute value is taken after integration on a cell. The proof treats two difficulties separately. A short fit can contain phases that are too complicated to expand directly. Two inputs supported on small sets can also have joint operator norm of order one after square normalization.
-
-| Location | Argument |
-| --- | --- |
-| Sections 2–3 | Use the first projection as an input to a new fit. Keep the source at its decision depth in (3.6) and absorb the constant at finite depth. |
-| Section 4 | Treat small positive pairs and deduce the signed first-fit estimates. |
-| Sections 5–7 | Extract a set with small difference set, use a second row test and pack the affected descendants. Induct on untreated pairs. |
-| Section 8 | Realize the kernel, sum the input ranks in the Banach and quasi-Banach ranges, take principal values and transfer to the integers. |
-| Section 9 | Separate the loss at one Fourier index from the failure of a uniform small-pair estimate. |
-| Appendices R and D | Prove the projection row bound and two detection estimates with different dependence on accuracy. |
-| Appendices P and A | Construct a common list for two fixed charts and prove the projected four-point estimate. |
+D11 preserves a power of the test level after taking real differences. P6 gives a polynomial cost in log complexity. Sections 2–3, A3, A6, A7 and A11 track inputs that change with depth. Sections 4–7 prove the local gain, Section 7.1 tracks its uniformity and Section 8 passes to the line.
 
 ## Reproducing the finite checks
 
-From this directory, use Python 3.8 or later. The program needs only the standard library.
+Keep [main.tex](main.tex) beside [verify.py](verify.py) for the document-reference test. From the directory containing both files, run the following with Python 3 and its standard library.
 
 ~~~sh
 OMP_NUM_THREADS=1 python3 -IB -W error verify.py
 ~~~
 
-A successful run ends with `Passed 33 finite test groups.` Failure of an assertion gives a nonzero exit status.
+All 19 groups passed with exit status 0. Section O7 of [main.tex](main.tex) describes the finite identities and examples tested. The analytic estimates and convergence require the proof, which has not been formally verified or independently refereed.
 
-The first seven groups cover 41 projection identities with varying sources, 144 increment expansions, 24 slot orders, 120 prime-grid trace and row examples, 255 finite supports, 31 cells for deletion identities and 18 sample parameter choices. The next group checks the exponent examples, strict boundaries and rank-summation arithmetic. The other 25 groups test finite projections, graph and frequency counts, selection of heights and bands, and related identities. Random samples use fixed seeds.
+## Version history
 
-The projection, counting and exponent checks use exact arithmetic. A supplementary resonance example checks its integer frequency equations exactly and evaluates finite Fourier sums in double precision for $K=2,4,8$. This numerical example is separate from the two analytic examples in Section 9. The program does not verify the uniform estimates, the limiting arguments or the value of the gain.
+| Release | Date | Scope |
+| --- | --- | --- |
+| [v1.0.0](https://doi.org/10.5281/zenodo.25781036) | 2026-12-30 | *Boundedness of the Trilinear Hilbert Transform on the Boundary Face with One Exponent Equal to Two* treated the faces with one input exponent equal to two or output exponent two. |
+| [v2.0.0](https://doi.org/10.5281/zenodo.25782493) | 2026-12-30 | *Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform* crossed both thresholds for the fixed progression. |
+| v3.0.0 | 2026-12-30 | Extends the crossing estimates to arbitrary distinct real slopes, proves convergence of sharp symmetric truncations for general inputs, and incorporates attribution clarifications, reverse transference, and updated finite checks. |
 
-The [repository](https://github.com/zxcipo753/trilinear-hilbert-transform-exponent-two-boundary-face) retains its original address. [Deposit metadata](.zenodo.json) describes the preprint.
+## Author contributions and AI disclosure
+
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.

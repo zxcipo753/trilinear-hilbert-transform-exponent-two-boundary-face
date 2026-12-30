@@ -1,8 +1,8 @@
 {
-  "title": "Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform",
+  "title": "Crossing the Square-Integrability Threshold for the Trilinear Hilbert Transform with Arbitrary Distinct Real Slopes",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,10 +14,11 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We prove strong-type estimates for the trilinear Hilbert transform with fixed shifts t, 2t and 3t on the real line and for the corresponding sum on the integers. For some absolute η between 0 and 1/12, the estimates hold whenever each reciprocal input exponent is less than 1/2 + η and the sum 1/r of the three reciprocals exceeds 1/2 − η. The range now extends across both square-integrability thresholds. It includes an open set of Banach estimates with an input exponent below two, all permutations of (2, 2, p) for 2 ≤ p ≤ ∞, and output exponents above two. In particular, three square-integrable inputs give a strong estimate at r = 2/3. A local estimate gains a fixed power beyond the square root of each of up to three support densities. The proof combines projections of inputs that vary with depth and a two-step extraction using sets with small difference sets. Two examples explain why summing individual Fourier moduli loses the gain and why a pair of normalized indicators can have joint operator norm of order one at arbitrarily small densities.",
+  "description": "We prove strong-type estimates for the trilinear Hilbert transform on the line for every choice of distinct real slopes 0, c₁, c₂ and c₃, including slopes with irrational ratios. For an absolute η > 0 independent of the slopes, the bounds hold whenever maxⱼ 1/pⱼ < 1/2 + η and 1/r = ∑ⱼ 1/pⱼ > 1/2 − η. The range includes (2, 2, 2) → 2/3 and every permutation of (2, 2, p) for 2 ≤ p ≤ ∞. It also includes input exponents strictly below two and output exponents strictly above two. The sharp symmetric truncations converge in the output space for general inputs. The norm bounds depend only on the normalized slope separation and the exponent tuple. The proof takes differences on the real line before passing a single residual to a finite grid. A local estimate improves on the square root of each of up to three support densities by a fixed power. The result does not cover the full exponent simplex or give uniform bounds through slope collisions. The companion program verify.py checks finite identities and examples used in the proof.",
   "keywords": [
     "harmonic analysis",
     "trilinear Hilbert transform",
+    "real slopes",
     "multilinear singular integrals",
     "arithmetic progressions",
     "quadratic phases",
